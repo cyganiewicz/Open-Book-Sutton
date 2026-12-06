@@ -37,6 +37,7 @@ model Town {
   staffUsers       StaffUser[]
   staffInvites     StaffInvite[]
   capitalRequests  CapitalRequest[]
+  budgetCycles     BudgetCycle[]
   faqEntries       FaqEntry[]
   checkbookBatches  CheckbookBatch[]
   checkbookVendors  CheckbookVendor[]
@@ -367,6 +368,7 @@ model CapitalDepartment {
 
   members  CapitalDepartmentMember[]
   projects CapitalProject[]
+  budgetSubmissions BudgetSubmission[]
 
   @@unique([townId, name])
   @@unique([townId, code])
@@ -520,4 +522,60 @@ model EmailLog {
   createdAt DateTime @default(now())
 
   @@index([createdAt])
+}
+
+// ── Budget development (operating budget requests) ──────────────────────────
+// One cycle per fiscal year. Each department has one submission per cycle, made of account lines.
+// Departments are the same records the capital module uses, so a department head sees one department list.
+
+model BudgetCycle {
+  id           String   @id @default(cuid())
+  townId       String
+  town         Town     @relation(fields: [townId], references: [id], onDelete: Cascade)
+  fiscalYear   String   // the year being built, e.g. "2029"
+  baselineYear String   // the adopted year the requests start from, e.g. "2028"
+  status       String   @default("open") // open | closed
+  deadline     String?  // YYYY-MM-DD, last day departments may edit
+  instructions String   @default("")
+  createdAt    DateTime @default(now())
+
+  submissions BudgetSubmission[]
+
+  @@unique([townId, fiscalYear])
+}
+
+model BudgetSubmission {
+  id           String             @id @default(cuid())
+  cycleId      String
+  cycle        BudgetCycle        @relation(fields: [cycleId], references: [id], onDelete: Cascade)
+  departmentId String
+  department   CapitalDepartment  @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  status       String             @default("draft") // draft | submitted | returned | recommended
+  narrative    String             @default("")
+  adminNote    String             @default("")
+  submittedAt  DateTime?
+  submittedBy  String?
+  updatedAt    DateTime           @updatedAt
+  createdAt    DateTime           @default(now())
+
+  lines BudgetLine[]
+
+  @@unique([cycleId, departmentId])
+  @@index([departmentId])
+}
+
+model BudgetLine {
+  id                String           @id @default(cuid())
+  submissionId      String
+  submission        BudgetSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  accountNumber     String
+  description       String
+  baselineAmount    Float            @default(0)
+  requestedAmount   Float            @default(0)
+  recommendedAmount Float?
+  justification     String           @default("")
+  isNew             Boolean          @default(false)
+  sortOrder         Int              @default(0)
+
+  @@index([submissionId])
 }

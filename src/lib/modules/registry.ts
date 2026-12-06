@@ -26,8 +26,8 @@ export interface ModuleDef {
 export const MODULES: ModuleDef[] = [
   { key: "capital", label: "Capital planning", description: "Department capital requests, the funded plan, staff portal and the public Capital page.", defaultMode: "on" },
   { key: "checkbook", label: "Open Checkbook", description: "Vendor payment uploads, review queue and the public Checkbook page.", defaultMode: "on" },
-  // New modules go here with defaultMode: "off", e.g.
-  // { key: "committee_review", label: "Committee review", description: "...", defaultMode: "off" },
+  { key: "budget", label: "Budget development", description: "Department operating-budget requests by account line, review and recommended amounts.", defaultMode: "off" },
+  // New modules go here with defaultMode: "off".
 ];
 
 export type ModuleKey = string;
@@ -62,4 +62,5 @@ export function canAccessMode(mode: ModuleMode, isAdmin: boolean): boolean {
 export const MODULE_ADMIN_HREFS: Record<string, string[]> = {
   capital: ["/admin/capital"],
   checkbook: ["/admin/checkbook"],
+  budget: ["/admin/budget"],
 };

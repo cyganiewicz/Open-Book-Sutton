@@ -2,15 +2,17 @@ export const dynamic = "force-dynamic";
 import Link from "next/link";
 import { getCurrentStaff } from "@/lib/staff-auth";
 import StaffLogoutButton from "@/components/staff/LogoutButton";
-import { gatePage } from "@/lib/modules/server";
+import { moduleAllowed } from "@/lib/modules/server";
+import { notFound } from "next/navigation";
 
 export default async function StaffLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  // The whole staff portal exists for capital planning, so it follows that feature switch.
-  await gatePage("capital");
+  // The staff portal serves capital planning and budget development; it exists while either is available to this visitor.
+  const [capitalOn, budgetOn] = await Promise.all([moduleAllowed("capital"), moduleAllowed("budget")]);
+  if (!capitalOn && !budgetOn) notFound();
   const staff = await getCurrentStaff();
 
   // If not authenticated, render children without chrome (for login/register pages)
@@ -28,9 +30,12 @@ export default async function StaffLayout({
             OpenBook <span className="text-white/70 font-normal">Staff Portal</span>
           </Link>
           <nav className="flex items-center gap-5 text-sm" aria-label="Staff navigation">
-            <Link href="/staff/capital" className="text-white/90 hover:text-white font-medium">
+            {capitalOn && <Link href="/staff/capital" className="text-white/90 hover:text-white font-medium">
               Capital Projects
-            </Link>
+            </Link>}
+            {budgetOn && <Link href="/staff/budget" className="text-white/90 hover:text-white font-medium">
+              Budget
+            </Link>}
             <span className="hidden sm:inline text-white/60" title={staff.email}>{staff.name}</span>
             <StaffLogoutButton />
           </nav>

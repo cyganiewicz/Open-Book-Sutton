@@ -1,7 +1,9 @@
+export const dynamic = "force-dynamic";
 import { redirect } from "next/navigation";
+import { moduleAllowed } from "@/lib/modules/server";
 
-// Department heads land on their capital projects. (The older request form and history are
-// replaced by the Capital Projects screens.)
-export default function StaffHome() {
-  redirect("/staff/capital");
+// Department heads land on their capital projects, or on budget requests when capital isn't available.
+export default async function StaffHome() {
+  if (await moduleAllowed("capital")) redirect("/staff/capital");
+  redirect("/staff/budget");
 }

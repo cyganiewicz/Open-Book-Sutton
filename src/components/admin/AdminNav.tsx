@@ -14,6 +14,7 @@ const ALL_ENTRIES: Entry[] = [
   { href: "/admin", label: "Overview" },
   { href: "/admin/capital", label: "Capital" },
   { href: "/admin/checkbook", label: "Checkbook" },
+  { href: "/admin/budget", label: "Budget" },
   { label: "Budget data", items: [
     { href: "/admin/upload", label: "Upload" }, { href: "/admin/data", label: "Data" },
     { href: "/admin/account-codes", label: "Account codes" }, { href: "/admin/tooltips", label: "Tooltips" },
