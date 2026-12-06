@@ -2,10 +2,11 @@
 // through core.ts, so API routes stay thin.
 
 import { prisma } from "@/lib/db";
-import type { Actor } from "@/lib/capital/permissions";
+import { inBackground, notifyDecision, notifySubmitted, sendBudgetCallout } from "./notify";
+import { appBaseUrl } from "@/lib/email";
 import {
   buildSeedGroups, capabilitiesFor, makeDeptCode, missingJustifications, planLineEdits, totals, cycleOpenNow,
-  type BudgetCaps, type ExistingLine, type LineEdit,
+  type BudgetActor as Actor, type BudgetCaps, type ExistingLine, type LineEdit,
 } from "./core";
 
 export class BudgetError extends Error {
@@ -27,7 +28,7 @@ export async function overview(actor: Actor) {
   const years = actor.kind === "admin" ? await availableBaselineYears(actor.townId) : [];
   if (!cycle) return { cycle: null, cycles, baselineYears: years, rows: [], open: false };
   const subs = await prisma.budgetSubmission.findMany({
-    where: { cycleId: cycle.id, ...(actor.kind === "admin" ? {} : { departmentId: { in: actor.departmentIds } }) },
+    where: { cycleId: cycle.id, ...(actor.kind === "admin" ? {} : { departmentId: { in: Object.keys(actor.budgetRoles ?? {}) } }) },
     include: { department: { select: { name: true } }, lines: { select: { baselineAmount: true, requestedAmount: true, recommendedAmount: true } }, },
     orderBy: { department: { name: "asc" } },
   });
@@ -153,9 +154,11 @@ export async function act(actor: Actor, id: string, action: BudgetAction, note?:
     const missing = missingJustifications(sub.lines.map(asLine));
     if (missing.length && !caps.isAdmin) throw new BudgetError("Please explain the larger changes before submitting.", 400, [`Add a short justification to: ${missing.join(", ")}`]);
     await prisma.budgetSubmission.update({ where: { id }, data: { status: "submitted", submittedAt: new Date(), submittedBy: actor.name } });
+    inBackground(notifySubmitted(id, actor.name, await appBaseUrl()));
   } else if (action === "return") {
     if (!caps.canReturn) throw new BudgetError("Only submitted requests can be returned.", 400);
     await prisma.budgetSubmission.update({ where: { id }, data: { status: "returned", ...(typeof note === "string" ? { adminNote: note.slice(0, 2000) } : {}) } });
+    inBackground(notifyDecision(id, "returned", await appBaseUrl()));
   } else if (action === "recommend") {
     if (!caps.canRecommend) throw new BudgetError("This request can't be recommended in its current state.", 400);
     await prisma.$transaction([
@@ -163,9 +166,16 @@ export async function act(actor: Actor, id: string, action: BudgetAction, note?:
       ...sub.lines.filter(l => l.recommendedAmount === null).map(l => prisma.budgetLine.update({ where: { id: l.id }, data: { recommendedAmount: l.requestedAmount } })),
       prisma.budgetSubmission.update({ where: { id }, data: { status: "recommended" } }),
     ]);
+    inBackground(notifyDecision(id, "recommended", await appBaseUrl()));
   } else if (action === "reopen") {
     if (!caps.canReopen) throw new BudgetError("Only recommended requests can be reopened.", 400);
     await prisma.budgetSubmission.update({ where: { id }, data: { status: "submitted" } });
   } else throw new BudgetError("Unknown action.");
   return getSubmission(actor, id);
+}
+
+/** Admin: email every department preparer that the cycle is open. */
+export async function announceCycle(actor: Actor, cycleId: string, note?: unknown) {
+  requireAdmin(actor);
+  return sendBudgetCallout(actor.townId, cycleId, typeof note === "string" ? note : undefined);
 }

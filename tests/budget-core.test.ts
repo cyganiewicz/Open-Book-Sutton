@@ -2,9 +2,12 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { buildSeedGroups, capabilitiesFor, cycleOpenNow, makeDeptCode, missingJustifications, parseAmountInput, planLineEdits, totals, type ExistingLine } from "../src/lib/budget/core";
 import type { Actor } from "../src/lib/capital/permissions";
+import type { BudgetActor } from "../src/lib/budget/core";
 
 const admin: Actor = { kind: "admin", id: "a", name: "A", email: "a@x.gov", townId: "t", departmentIds: [] };
-const head: Actor = { kind: "staff", id: "s", name: "S", email: "s@x.gov", townId: "t", departmentIds: ["d1"] };
+const head: BudgetActor = { kind: "staff", id: "s", name: "S", email: "s@x.gov", townId: "t", departmentIds: [], budgetRoles: { d1: "preparer" } };
+const viewer: BudgetActor = { ...head, budgetRoles: { d1: "viewer" } };
+const capitalOnly: BudgetActor = { ...head, departmentIds: ["d1"], budgetRoles: {} };
 const open = { status: "open", deadline: null };
 const line = (o: Partial<ExistingLine> = {}): ExistingLine => ({ id: "l1", accountNumber: "010-113-57300", description: "ACTUARIAL", baselineAmount: 5000, requestedAmount: 5000, recommendedAmount: null, justification: "", isNew: false, ...o });
 
@@ -118,4 +121,23 @@ test("unknown line ids are rejected, not applied", () => {
 test("big changes need a justification before submitting", () => {
   const lines = [line({ id: "a", accountNumber: "A", requestedAmount: 9000 }), line({ id: "b", accountNumber: "B", requestedAmount: 5200 }), line({ id: "c", accountNumber: "C", requestedAmount: 9000, justification: "reason" })];
   assert.deepEqual(missingJustifications(lines), ["A"]);
+});
+
+test("budget access comes only from budget roles, never from capital membership", () => {
+  assert.equal(capabilitiesFor(capitalOnly, { departmentId: "d1", status: "draft" }, open).canView, false);
+});
+
+test("a viewer can see the request but never change, submit or review it", () => {
+  for (const status of ["draft", "submitted", "returned", "recommended"]) {
+    const c = capabilitiesFor(viewer, { departmentId: "d1", status }, open);
+    assert.equal(c.canView, true, status);
+    assert.equal(c.canEditRequests || c.canAddLines || c.canSubmit || c.canRecommend || c.canReturn || c.canEditRecommended || c.canEditStructure, false, status);
+    assert.ok(c.readOnlyReason);
+  }
+  const r = planLineEdits(capabilitiesFor(viewer, { departmentId: "d1", status: "draft" }, open), [line()], [{ id: "l1", requestedAmount: 1 }, { accountNumber: "A", description: "B" }]);
+  assert.equal(r.patches.length + r.creates.length, 0);
+});
+
+test("a preparer in one department has no access to another", () => {
+  assert.equal(capabilitiesFor(head, { departmentId: "d2", status: "draft" }, open).canView, false);
 });

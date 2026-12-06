@@ -160,7 +160,7 @@ export async function sendInviteEmail(opts: { to: string; joinUrl: string; townI
   const { html, text } = renderEmail({
     townName: t.name, color: t.color, heading: `You're invited to ${t.name}'s staff portal`,
     paragraphs: [
-      `${opts.invitedBy ? `${opts.invitedBy} has` : "An administrator has"} invited you to OpenBook, where department heads submit and track capital project requests.`,
+      `${opts.invitedBy ? `${opts.invitedBy} has` : "An administrator has"} invited you to OpenBook, where department staff prepare capital project requests and operating budget requests.`,
       "Use the button below to create your account. The link is just for you, so please don't forward it.",
     ],
     button: { label: "Create my account", url: opts.joinUrl },

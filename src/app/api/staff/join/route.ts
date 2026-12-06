@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { applyInvitePresets } from "@/lib/budget/people";
 import {
   hashPassword,
   createStaffSession,
@@ -80,6 +81,9 @@ export async function POST(request: Request) {
       where: { id: invite.id },
       data: { used: true },
     });
+
+    // Assignments the administrator attached to the invitation (e.g. budget department roles)
+    try { await applyInvitePresets(user.id, invite.townId, invite.presets); } catch (e) { console.error("Applying invite assignments failed:", e); }
 
     const sessionToken = await createStaffSession(user.id);
     await setStaffSessionCookie(sessionToken);

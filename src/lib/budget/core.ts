@@ -12,6 +12,16 @@ export const SUBMISSION_STATUSES = [
 export type SubmissionStatus = (typeof SUBMISSION_STATUSES)[number]["key"];
 export const statusLabel = (k: string) => SUBMISSION_STATUSES.find(s => s.key === k)?.label ?? k;
 
+export type BudgetRole = "preparer" | "viewer";
+export const BUDGET_ROLES: { key: BudgetRole; label: string; help: string }[] = [
+  { key: "preparer", label: "Preparer", help: "Can enter the request and submit it." },
+  { key: "viewer", label: "Viewer", help: "Can see the request but not change it." },
+];
+export const isBudgetRole = (v: unknown): v is BudgetRole => v === "preparer" || v === "viewer";
+
+/** An Actor plus the budget role they hold in each department (separate from capital membership). */
+export type BudgetActor = Actor & { budgetRoles?: Record<string, BudgetRole> };
+
 export interface CycleLike { status: string; deadline: string | null }
 export interface SubmissionLike { departmentId: string; status: string }
 
@@ -46,7 +56,7 @@ export interface BudgetCaps {
 
 const NONE: BudgetCaps = { canView: false, isAdmin: false, canEditRequests: false, canAddLines: false, canDeleteAnyLine: false, canEditStructure: false, canEditRecommended: false, canSubmit: false, canReturn: false, canRecommend: false, canReopen: false, readOnlyReason: null };
 
-export function capabilitiesFor(actor: Actor | null, sub: SubmissionLike | null, cycle: CycleLike, now = new Date()): BudgetCaps {
+export function capabilitiesFor(actor: BudgetActor | null, sub: SubmissionLike | null, cycle: CycleLike, now = new Date()): BudgetCaps {
   if (!actor || !sub) return NONE;
   if (actor.kind === "admin") {
     return {
@@ -57,7 +67,9 @@ export function capabilitiesFor(actor: Actor | null, sub: SubmissionLike | null,
       canReopen: sub.status === "recommended",
     };
   }
-  if (!actor.departmentIds.includes(sub.departmentId)) return NONE;
+  const role = actor.budgetRoles?.[sub.departmentId];
+  if (!role) return NONE;
+  if (role === "viewer") return { ...NONE, canView: true, readOnlyReason: "You have view-only access to this department's budget request." };
   const open = cycleOpenNow(cycle, now);
   const statusEditable = sub.status === "draft" || sub.status === "returned";
   const canEdit = open && statusEditable;
@@ -206,14 +218,15 @@ export function planLineEdits(caps: BudgetCaps, existing: ExistingLine[], edits:
   return out;
 }
 
-/** Lines whose request changed by more than the threshold need a justification before submitting. */
+/** A change big enough that the department must explain it before submitting (over 10% and at least $1,000). */
+export function needsJustification(l: Pick<ExistingLine, "baselineAmount" | "requestedAmount" | "justification">, thresholdPct = 10, minDollars = 1000): boolean {
+  const delta = Math.abs(l.requestedAmount - l.baselineAmount);
+  if (delta < minDollars) return false;
+  const p = pct(l.requestedAmount, l.baselineAmount);
+  return (p === null || Math.abs(p) > thresholdPct) && !l.justification.trim();
+}
+
+/** Account numbers of lines whose request changed by more than the threshold and have no explanation yet. */
 export function missingJustifications(lines: ExistingLine[], thresholdPct = 10, minDollars = 1000): string[] {
-  return lines
-    .filter(l => {
-      const delta = Math.abs(l.requestedAmount - l.baselineAmount);
-      if (delta < minDollars) return false;
-      const p = pct(l.requestedAmount, l.baselineAmount);
-      return (p === null || Math.abs(p) > thresholdPct) && !l.justification.trim();
-    })
-    .map(l => l.accountNumber);
+  return lines.filter(l => needsJustification(l, thresholdPct, minDollars)).map(l => l.accountNumber);
 }

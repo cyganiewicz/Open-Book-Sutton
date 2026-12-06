@@ -51,6 +51,12 @@ export default function BudgetList({ mode }: { mode: "admin" | "staff" }) {
         <h1 className="text-2xl font-semibold tracking-tight">Budget requests</h1>
         <p className="text-sm text-gray-500 mt-1">{c ? `FY${c.fiscalYear} operating budget · starting from the FY${c.baselineYear} adopted budget${c.deadline ? ` · due ${new Date(c.deadline + "T12:00:00").toLocaleDateString("en-US", { dateStyle: "medium" })}` : ""}` : "No budget cycle has been started yet."}</p>
       </div>
+      {mode === "admin" && c && (
+        <div className="flex flex-wrap gap-2">
+          <Link href="/admin/budget/people" className="px-3 py-1.5 rounded-lg text-sm font-medium bg-gray-900 text-white">Manage who works on each budget</Link>
+          <button type="button" disabled={busy} onClick={() => { if (window.confirm("Email every department preparer that the budget is open?")) post({ action: "announce", cycleId: c.id }, r => `Emailed ${r.sent} of ${r.recipients} preparers.`); }} className="px-3 py-1.5 rounded-lg text-sm border border-gray-300 text-gray-800">Email preparers: budget is open</button>
+        </div>
+      )}
       {error && <p role="alert" className="text-sm text-red-800 bg-red-50 border border-red-200 rounded-lg px-4 py-3">{error}</p>}
       {notice && <p role="status" className="text-sm text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-4 py-3">{notice}</p>}
 

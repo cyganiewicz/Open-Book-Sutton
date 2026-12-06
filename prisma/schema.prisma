@@ -194,6 +194,7 @@ model StaffUser {
   sessions        StaffSession[]
   capitalRequests CapitalRequest[]
   capitalMemberships CapitalDepartmentMember[]
+  budgetMemberships  BudgetDepartmentMember[]
 }
 
 model StaffInvite {
@@ -203,6 +204,7 @@ model StaffInvite {
   email     String
   token     String   @unique
   used      Boolean  @default(false)
+  presets   String   @default("") // JSON: assignments to apply when the person joins, e.g. {"budget":[{"departmentId":"…","role":"preparer"}]}
   createdAt DateTime @default(now())
 
   @@index([townId])
@@ -369,6 +371,7 @@ model CapitalDepartment {
   members  CapitalDepartmentMember[]
   projects CapitalProject[]
   budgetSubmissions BudgetSubmission[]
+  budgetMembers     BudgetDepartmentMember[]
 
   @@unique([townId, name])
   @@unique([townId, code])
@@ -578,4 +581,18 @@ model BudgetLine {
   sortOrder         Int              @default(0)
 
   @@index([submissionId])
+}
+
+// Who may work on a department's operating-budget request. Separate from capital membership.
+model BudgetDepartmentMember {
+  id           String            @id @default(cuid())
+  departmentId String
+  department   CapitalDepartment @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  staffUserId  String
+  staffUser    StaffUser         @relation(fields: [staffUserId], references: [id], onDelete: Cascade)
+  role         String            @default("preparer") // preparer | viewer
+  createdAt    DateTime          @default(now())
+
+  @@unique([departmentId, staffUserId])
+  @@index([staffUserId])
 }

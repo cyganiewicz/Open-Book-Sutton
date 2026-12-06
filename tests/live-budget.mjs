@@ -4,10 +4,14 @@ import { spawn } from "node:child_process";
 import { readdirSync, readFileSync, existsSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { randomBytes, scryptSync } from "node:crypto";
+import { createServer } from "node:http";
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const Database = require("better-sqlite3");
 
+const hits = [];
+const mock = createServer((rq, rs) => { let b = ""; rq.on("data", d => b += d); rq.on("end", () => { hits.push(JSON.parse(b)); rs.setHeader("content-type", "application/json"); rs.end(JSON.stringify({ id: "m" })); }); });
+await new Promise(r => mock.listen(3228, r));
 const root = process.cwd(), dbFile = join(root, ".tmp-budget.db"), PORT = 3227, B = `http://localhost:${PORT}`;
 let failures = 0, passes = 0;
 const check = (name, ok, extra = "") => { if (ok) { passes++; console.log("  ok  ", name); } else { failures++; console.log("  FAIL", name, extra); } };
@@ -32,7 +36,7 @@ row("Public Works", "420", "010-420-52000", "UTILITIES", "2028", 60000);
 row("Public Works", "420", "010-420-52000", "UTILITIES", "2027", 1);   // other year: must be ignored
 row("Library", "610", "010-610-51000", "SALARIES", "2028", 200000);
 db.prepare(`INSERT INTO "CapitalDepartment" ("id","townId","name","code") VALUES ('d1','t1','public works','DPW')`).run(); // existing dept, different case
-db.prepare(`INSERT INTO "CapitalDepartmentMember" ("id","departmentId","staffUserId") VALUES ('m1','d1','u1')`).run();
+db.prepare(`INSERT INTO "CapitalDepartmentMember" ("id","departmentId","staffUserId") VALUES ('m1','d1','u1')`).run(); // capital only: must NOT grant budget access
 
 async function start(env = {}) {
   const p = spawn("node_modules/.bin/next", ["start", "-p", String(PORT)], { cwd: root, env: { ...process.env, DATABASE_URL: `file:${dbFile}`, NODE_ENV: "production", ...env }, stdio: "ignore" });
@@ -43,7 +47,7 @@ const req = (method, path, tok, body, cookie = "openbook_session") => fetch(`${B
 const admin = (m, p, b) => req(m, p, "admintok", b);
 const staff = (m, p, b, tok = "dpwtok") => req(m, p, tok, b, "openbook_staff_session");
 
-const server = await start();
+const server = await start({ RESEND_API_KEY: "k", RESEND_API_URL: "http://localhost:3228", APP_URL: "https://finance.example.test" });
 try {
   console.log("Switch: Budget ships Off");
   check("API → 404 for admin when Off", (await admin("GET", "/api/budget")).status === 404);
@@ -74,14 +78,52 @@ try {
   const dpw = ov.rows.find(r => r.departmentName === "public works"), lib = ov.rows.find(r => r.departmentName === "Library");
   check("level-funded: requested equals last year's", dpw.baseline === 560000 && dpw.requested === 560000 && lib.baseline === 200000);
 
-  console.log("Department head");
+  console.log("Assigning people");
   db.prepare(`UPDATE "Town" SET moduleSettings='{"budget":"on"}' WHERE id='t1'`).run();
+  const noAccess = await (await staff("GET", "/api/budget")).json();
+  check("capital membership alone gives NO budget access", noAccess.rows.length === 0);
+  check("department head cannot manage people", (await staff("GET", "/api/budget/people")).status === 404 || (await staff("GET", "/api/budget/people")).status === 403);
+  const pe0 = await (await admin("GET", "/api/budget/people")).json();
+  check("people screen lists departments and staff", pe0.departments.length === 2 && pe0.users.length === 2);
+  const cp = await (await admin("POST", "/api/budget/people", { action: "copyFromCapital" })).json();
+  check("copy capital heads: adds the one membership", cp.result.added === 1);
+  check("copy is idempotent", (await (await admin("POST", "/api/budget/people", { action: "copyFromCapital" })).json()).result.added === 0);
+  hits.length = 0;
+  const as1 = await (await admin("POST", "/api/budget/people", { action: "assign", departmentId: dpw.departmentId ?? "d1", staffUserId: "u2", role: "viewer" })).json();
+  await new Promise(r => setTimeout(r, 600));
+  check("assign existing person as viewer, and they are emailed", as1.result.assigned && hits.some(h => h.to.includes("lib@suttonma.gov") && /budget/i.test(h.subject)));
+  const viewer = await (await staff("GET", "/api/budget", null, "libtok")).json();
+  check("viewer sees the department request", viewer.rows.length === 1 && viewer.rows[0].id === dpw.id);
+  const vsub = await (await staff("GET", `/api/budget/submissions/${dpw.id}`, null, "libtok")).json();
+  check("viewer is read-only", vsub.caps.canView && !vsub.caps.canEditRequests && !vsub.caps.canSubmit);
+  check("viewer cannot edit or submit", (await staff("PATCH", `/api/budget/submissions/${dpw.id}`, { narrative: "x" }, "libtok")).status === 403 && (await staff("POST", `/api/budget/submissions/${dpw.id}/action`, { action: "submit" }, "libtok")).status === 403);
+  check("viewer cannot see other departments", (await staff("GET", `/api/budget/submissions/${lib.id}`, null, "libtok")).status === 404);
+  hits.length = 0;
+  const inv = await (await admin("POST", "/api/budget/people", { action: "assign", departmentId: "d1", email: "new.person@suttonma.gov", role: "preparer" })).json();
+  await new Promise(r => setTimeout(r, 400));
+  check("a new email creates an invitation and sends it", inv.result.invited && inv.result.emailSent && hits.some(h => h.to.includes("new.person@suttonma.gov") && /invited/i.test(h.subject)));
+  const pending = (await (await admin("GET", "/api/budget/people")).json()).departments.find(d => d.id === "d1").pending;
+  check("pending invitation shows on the people screen", pending.some(p => p.email === "new.person@suttonma.gov" && p.role === "preparer"));
+  const token = db.prepare(`SELECT token FROM "StaffInvite" WHERE email='new.person@suttonma.gov'`).get().token;
+  const join = await fetch(`${B}/api/staff/join`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token, name: "New Person", password: "secret1" }) });
+  check("joining works", join.status === 200);
+  const m = db.prepare(`SELECT role FROM "BudgetDepartmentMember" bm JOIN "StaffUser" su ON su.id=bm.staffUserId WHERE su.email='new.person@suttonma.gov' AND bm.departmentId='d1'`).get();
+  check("the invitation's budget role was applied on joining", m && m.role === "preparer");
+  const blocked = await admin("POST", "/api/budget/people", { action: "assign", departmentId: "d1", email: "not-an-email", role: "preparer" });
+  check("bad email rejected", blocked.status === 400);
+  check("another department's id is rejected", (await admin("POST", "/api/budget/people", { action: "assign", departmentId: "nope", staffUserId: "u2" })).status === 404);
+  await admin("POST", "/api/budget/people", { action: "remove", departmentId: "d1", staffUserId: (db.prepare(`SELECT id FROM "StaffUser" WHERE email='new.person@suttonma.gov'`).get().id) });
+  check("removing a person works", !db.prepare(`SELECT 1 FROM "BudgetDepartmentMember" WHERE staffUserId=(SELECT id FROM "StaffUser" WHERE email='new.person@suttonma.gov')`).get());
+  hits.length = 0;
+  const an = await (await admin("POST", "/api/budget", { action: "announce", cycleId: crj.result.cycleId })).json();
+  check("announce emails each preparer once", an.result.recipients === 1 && an.result.sent === 1 && hits.some(h => h.to.includes("dpw@suttonma.gov")));
+
+  console.log("Department head");
   const mine = await (await staff("GET", "/api/budget")).json();
   check("sees only their own department", mine.rows.length === 1 && mine.rows[0].id === dpw.id);
   check("cannot open another department's request", (await staff("GET", `/api/budget/submissions/${lib.id}`)).status === 404);
   check("cannot edit another department's request", (await staff("PATCH", `/api/budget/submissions/${lib.id}`, { narrative: "x" })).status === 404);
   check("cannot create cycles", (await staff("POST", "/api/budget", { action: "createCycle", fiscalYear: "2030", baselineYear: "2028" })).status === 403);
-  check("other department head (no membership) sees nothing", (await (await staff("GET", "/api/budget", null, "libtok")).json()).rows.length === 0);
   check("staff budget page renders when On", (await staff("GET", "/staff/budget")).status === 200);
   check("staff home goes somewhere valid", [307, 308].includes((await staff("GET", "/staff")).status));
 
@@ -102,13 +144,19 @@ try {
   check("big new line must be explained before submitting", noJust.status === 400);
   const newLine = e1j.lines.find(l => l.isNew);
   await staff("PATCH", `/api/budget/submissions/${dpw.id}`, { lines: [{ id: newLine.id, justification: "Replace failed 2009 plow" }] });
+  hits.length = 0;
   const sb = await staff("POST", `/api/budget/submissions/${dpw.id}/action`, { action: "submit" });
   check("submit works", sb.status === 200 && (await sb.json()).status === "submitted");
+  await new Promise(r => setTimeout(r, 600));
+  check("administrators are emailed when a request is submitted", hits.some(h => h.to.includes("admin@suttonma.gov") && /submitted/i.test(h.subject)));
   check("locked after submit", (await staff("PATCH", `/api/budget/submissions/${dpw.id}`, { narrative: "sneaky" })).status === 403);
   check("department cannot recommend or return", (await staff("POST", `/api/budget/submissions/${dpw.id}/action`, { action: "recommend" })).status === 400 && (await staff("POST", `/api/budget/submissions/${dpw.id}/action`, { action: "return" })).status === 400);
 
   console.log("Review");
+  hits.length = 0;
   const rt = await (await admin("POST", `/api/budget/submissions/${dpw.id}/action`, { action: "return", note: "Please trim the plow" })).json();
+  await new Promise(r => setTimeout(r, 600));
+  check("preparers are emailed with the note when a request is returned", hits.some(h => h.to.includes("dpw@suttonma.gov") && /changes requested/i.test(h.subject) && h.text.includes("Please trim the plow")));
   check("admin returns it with a note", rt.status === "returned" && rt.adminNote === "Please trim the plow");
   const back = await (await staff("GET", `/api/budget/submissions/${dpw.id}`)).json();
   check("department can edit again and sees the note", back.caps.canEditRequests && back.adminNote === "Please trim the plow");
@@ -135,7 +183,7 @@ try {
   check("admin menu shows Budget when On", (await (await admin("GET", "/admin")).text()).includes('href="/admin/budget"'));
   check("capital still works untouched", (await admin("GET", "/api/capital/projects")).status === 200);
 } finally {
-  server.kill(); db.close(); rmSync(dbFile, { force: true });
+  server.kill(); mock.close(); db.close(); rmSync(dbFile, { force: true });
 }
 console.log(`\n${passes} passed, ${failures} failed`);
 process.exit(failures ? 1 : 0);
