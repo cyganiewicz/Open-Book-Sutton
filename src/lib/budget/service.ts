@@ -4,6 +4,7 @@
 import { prisma } from "@/lib/db";
 import { inBackground, notifyDecision, notifySubmitted, sendBudgetCallout } from "./notify";
 import { appBaseUrl } from "@/lib/email";
+import { moduleAllowed } from "@/lib/modules/server";
 import {
   buildSeedGroups, capabilitiesFor, makeDeptCode, missingJustifications, planLineEdits, totals, cycleOpenNow,
   type BudgetActor as Actor, type BudgetCaps, type ExistingLine, type LineEdit,
@@ -111,6 +112,7 @@ export async function getSubmission(actor: Actor, id: string) {
     submittedAt: sub.submittedAt?.toISOString() ?? null,
     cycle: { id: sub.cycle.id, fiscalYear: sub.cycle.fiscalYear, baselineYear: sub.cycle.baselineYear, status: sub.cycle.status, deadline: sub.cycle.deadline, instructions: sub.cycle.instructions },
     caps, totals: totals(sub.lines), lines: sub.lines,
+    personnelEnabled: await moduleAllowed("personnel", actor.townId),
   };
 }
 
@@ -153,6 +155,11 @@ export async function act(actor: Actor, id: string, action: BudgetAction, note?:
     if (!caps.canSubmit) throw new BudgetError(caps.readOnlyReason || "This request can't be submitted right now.", 403);
     const missing = missingJustifications(sub.lines.map(asLine));
     if (missing.length && !caps.isAdmin) throw new BudgetError("Please explain the larger changes before submitting.", 400, [`Add a short justification to: ${missing.join(", ")}`]);
+    if (!caps.isAdmin && (await moduleAllowed("personnel", actor.townId))) {
+      const { getPositions } = await import("@/lib/personnel/service");
+      const need = (await getPositions(actor, id)).needExplanation;
+      if (need.length) throw new BudgetError("Please explain the staffing changes before submitting.", 400, [`Add a short explanation on the Positions tab for: ${need.join(", ")}`]);
+    }
     await prisma.budgetSubmission.update({ where: { id }, data: { status: "submitted", submittedAt: new Date(), submittedBy: actor.name } });
     inBackground(notifySubmitted(id, actor.name, await appBaseUrl()));
   } else if (action === "return") {

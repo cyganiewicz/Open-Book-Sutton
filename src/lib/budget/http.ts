@@ -24,3 +24,11 @@ export async function budgetGuarded(fn: (actor: BudgetActor) => Promise<Response
     return NextResponse.json({ error: "Something went wrong. Please try again." }, { status: 500 });
   }
 }
+
+/** Budget guard plus the Personnel feature switch. */
+export async function personnelGuarded(fn: (actor: BudgetActor) => Promise<Response>): Promise<Response> {
+  return budgetGuarded(async actor => {
+    const blocked = await gateApi("personnel", actor.townId);
+    return blocked ?? fn(actor);
+  });
+}

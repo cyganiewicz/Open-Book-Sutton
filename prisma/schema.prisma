@@ -372,6 +372,10 @@ model CapitalDepartment {
   projects CapitalProject[]
   budgetSubmissions BudgetSubmission[]
   budgetMembers     BudgetDepartmentMember[]
+  profile           DepartmentProfile?
+  goals             DepartmentGoal[]
+  measures          PerformanceMeasure[]
+  positions         Position[]
 
   @@unique([townId, name])
   @@unique([townId, code])
@@ -595,4 +599,112 @@ model BudgetDepartmentMember {
 
   @@unique([departmentId, staffUserId])
   @@index([staffUserId])
+}
+
+// ── Department pages (GFOA-style profiles) ──────────────────────────────────
+// Staff and administrators edit the working content. The public page shows only the snapshot
+// an administrator publishes, so edits are never live until approved.
+
+model DepartmentProfile {
+  id                String            @id @default(cuid())
+  townId            String
+  departmentId      String            @unique
+  department        CapitalDepartment @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  slug              String
+  mission           String            @default("")
+  services          String            @default("")
+  headName          String            @default("")
+  headTitle         String            @default("")
+  contactEmail      String            @default("")
+  contactPhone      String            @default("")
+  location          String            @default("")
+  isPublished       Boolean           @default(false)
+  snapshot          String            @default("")
+  publishedAt       DateTime?
+  publishedBy       String?
+  reviewRequestedAt DateTime?
+  updatedBy         String?
+  updatedAt         DateTime          @updatedAt
+  createdAt         DateTime          @default(now())
+
+  @@unique([townId, slug])
+}
+
+model DepartmentGoal {
+  id           String            @id @default(cuid())
+  departmentId String
+  department   CapitalDepartment @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  fiscalYear   String
+  kind         String            @default("goal") // goal | accomplishment
+  title        String
+  description  String            @default("")
+  townGoal     String            @default("")     // optional link to a town-wide goal
+  status       String            @default("planned") // planned | in_progress | achieved | deferred
+  sortOrder    Int               @default(0)
+
+  @@index([departmentId, fiscalYear])
+}
+
+model PerformanceMeasure {
+  id           String            @id @default(cuid())
+  departmentId String
+  department   CapitalDepartment @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  name         String
+  description  String            @default("")
+  unit         String            @default("number") // number | percent | dollars | days | hours
+  category     String            @default("workload") // workload | efficiency | effectiveness | outcome
+  betterWhen   String            @default("none") // up | down | none
+  sortOrder    Int               @default(0)
+
+  values MeasureValue[]
+
+  @@index([departmentId])
+}
+
+model MeasureValue {
+  id         String             @id @default(cuid())
+  measureId  String
+  measure    PerformanceMeasure @relation(fields: [measureId], references: [id], onDelete: Cascade)
+  fiscalYear String
+  actual     Float?
+  target     Float?
+  note       String             @default("")
+
+  @@unique([measureId, fiscalYear])
+}
+
+// ── Personnel (position-level budgeting) ────────────────────────────────────
+// Positions, not people: title, FTE and pay rate per fiscal year. No employee names are stored.
+
+model Position {
+  id           String            @id @default(cuid())
+  townId       String
+  departmentId String
+  department   CapitalDepartment @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  title        String
+  payGroup     String            @default("") // union or classification, e.g. "Teamsters", "Non-union"
+  grade        String            @default("")
+  step         String            @default("")
+  sortOrder    Int               @default(0)
+  createdAt    DateTime          @default(now())
+
+  years PositionYear[]
+
+  @@index([departmentId])
+}
+
+model PositionYear {
+  id            String   @id @default(cuid())
+  positionId    String
+  position      Position @relation(fields: [positionId], references: [id], onDelete: Cascade)
+  fiscalYear    String
+  fte           Float    @default(1)
+  rate          Float    @default(0)  // annual pay for one full-time equivalent
+  otherPay      Float    @default(0)  // stipends, longevity, differentials (annual)
+  justification String   @default("")
+  recFte        Float?
+  recRate       Float?
+  recOtherPay   Float?
+
+  @@unique([positionId, fiscalYear])
 }

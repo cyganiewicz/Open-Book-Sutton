@@ -21,6 +21,7 @@ export default async function TownLayout({
   const hiddenPaths: string[] = [];
   if (!(await moduleAllowed("capital", town.id))) hiddenPaths.push("/capital");
   if (!(await moduleAllowed("checkbook", town.id))) hiddenPaths.push("/checkbook");
+  if (!(await moduleAllowed("departments", town.id))) hiddenPaths.push("/departments");
 
   const isOverviewPage = false; // layout doesn't know the page; header handles it
 
@@ -87,6 +88,7 @@ export default async function TownLayout({
                 { label: "Expenses", href: `/${town.slug}/expenses` },
                 { label: "Revenues", href: `/${town.slug}/revenues` },
                 ...(hiddenPaths.includes("/capital") ? [] : [{ label: "Capital", href: `/${town.slug}/capital` }]),
+                ...(hiddenPaths.includes("/departments") ? [] : [{ label: "Departments", href: `/${town.slug}/departments` }]),
                 { label: "Budget Book", href: `/${town.slug}/budget-book` },
                 { label: "FAQ", href: `/${town.slug}/faq` },
                 ...(town.contactEmail ? [{ label: "Contact", href: `mailto:${town.contactEmail}` }] : []),

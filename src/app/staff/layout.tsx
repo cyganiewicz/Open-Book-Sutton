@@ -11,8 +11,8 @@ export default async function StaffLayout({
   children: React.ReactNode;
 }) {
   // The staff portal serves capital planning and budget development; it exists while either is available to this visitor.
-  const [capitalOn, budgetOn] = await Promise.all([moduleAllowed("capital"), moduleAllowed("budget")]);
-  if (!capitalOn && !budgetOn) notFound();
+  const [capitalOn, budgetOn, deptOn] = await Promise.all([moduleAllowed("capital"), moduleAllowed("budget"), moduleAllowed("departments")]);
+  if (!capitalOn && !budgetOn && !deptOn) notFound();
   const staff = await getCurrentStaff();
 
   // If not authenticated, render children without chrome (for login/register pages)
@@ -35,6 +35,9 @@ export default async function StaffLayout({
             </Link>}
             {budgetOn && <Link href="/staff/budget" className="text-white/90 hover:text-white font-medium">
               Budget
+            </Link>}
+            {deptOn && <Link href="/staff/departments" className="text-white/90 hover:text-white font-medium">
+              Department Pages
             </Link>}
             <span className="hidden sm:inline text-white/60" title={staff.email}>{staff.name}</span>
             <StaffLogoutButton />

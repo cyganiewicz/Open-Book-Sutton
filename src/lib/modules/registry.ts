@@ -27,6 +27,8 @@ export const MODULES: ModuleDef[] = [
   { key: "capital", label: "Capital planning", description: "Department capital requests, the funded plan, staff portal and the public Capital page.", defaultMode: "on" },
   { key: "checkbook", label: "Open Checkbook", description: "Vendor payment uploads, review queue and the public Checkbook page.", defaultMode: "on" },
   { key: "budget", label: "Budget development", description: "Department operating-budget requests by account line, review and recommended amounts.", defaultMode: "off" },
+  { key: "departments", label: "Department pages", description: "A page for each department with its mission, goals, performance measures, and budget and staffing summary. Nothing is public until an administrator publishes it.", defaultMode: "off" },
+  { key: "personnel", label: "Personnel budgeting", description: "Position-level staffing requests (FTE, pay rate and cost) inside each department's budget request. Needs Budget development. Pay by position is shown on public department pages.", defaultMode: "off" },
   // New modules go here with defaultMode: "off".
 ];
 
@@ -63,4 +65,5 @@ export const MODULE_ADMIN_HREFS: Record<string, string[]> = {
   capital: ["/admin/capital"],
   checkbook: ["/admin/checkbook"],
   budget: ["/admin/budget"],
+  departments: ["/admin/departments"],
 };

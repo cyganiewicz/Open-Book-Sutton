@@ -1,8 +1,8 @@
 "use client";
 import { useParams } from "next/navigation";
-import BudgetEditor from "@/components/budget/BudgetEditor";
+import BudgetWorkspace from "@/components/budget/BudgetWorkspace";
 
 export default function StaffBudgetPage() {
   const { id } = useParams<{ id: string }>();
-  return <BudgetEditor id={id} mode="staff" />;
+  return <BudgetWorkspace id={id} mode="staff" />;
 }

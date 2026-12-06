@@ -21,6 +21,7 @@ const NAV_ITEMS = [
   { label: "Capital", path: "/capital" },
   { label: "Reserves", path: "/reserves" },
   { label: "Checkbook", path: "/checkbook" },
+  { label: "Departments", path: "/departments" },
   { label: "Documents", path: "/documents" },
   { label: "Budget Book", path: "/budget-book" },
   { label: "FAQ", path: "/faq" },
