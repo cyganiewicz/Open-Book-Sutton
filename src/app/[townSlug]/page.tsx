@@ -9,6 +9,7 @@ import { parseAccountCodeConfig, resolveRevenueCategory, applyAccountCodeConfig 
 import { fallbackSpendingType } from "@/lib/expense-types";
 import HomepageClient from "@/components/portal/HomepageClient";
 import { parseSiteText } from "@/lib/site-text";
+import { moduleAllowed } from "@/lib/modules/server";
 
 export default async function TownHomePage({
   params,
@@ -93,8 +94,11 @@ export default async function TownHomePage({
   }
   const topReserveFunds = Object.entries(reserveByFund).sort((a, b) => b[1] - a[1]).slice(0, 4);
 
+  const capitalLive = await moduleAllowed("capital", town.id);
+
   return (
     <HomepageClient
+      capitalLive={capitalLive}
       town={{
         name: town.name,
         slug: town.slug,

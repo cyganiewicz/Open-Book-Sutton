@@ -10,7 +10,7 @@ type Entry = Item | Group;
 const isGroup = (e: Entry): e is Group => "items" in e;
 
 // One short row instead of fifteen links: things you use daily are top-level, the rest are grouped.
-const ENTRIES: Entry[] = [
+const ALL_ENTRIES: Entry[] = [
   { href: "/admin", label: "Overview" },
   { href: "/admin/capital", label: "Capital" },
   { href: "/admin/checkbook", label: "Checkbook" },
@@ -25,11 +25,14 @@ const ENTRIES: Entry[] = [
     { href: "/admin/users", label: "Users & invitations" }, { href: "/admin/email", label: "Email" }, { href: "/admin/requests", label: "Old capital requests" },
   ] },
   { label: "Site", items: [
-    { href: "/admin/setup", label: "Settings" }, { href: "/admin/transfer", label: "Transfer" },
+    { href: "/admin/setup", label: "Settings" }, { href: "/admin/modules", label: "Features" }, { href: "/admin/transfer", label: "Transfer" },
   ] },
 ];
 
-export default function AdminNav({ previewHref }: { previewHref: string | null }) {
+export default function AdminNav({ previewHref, hiddenHrefs = [], flagged = [] }: { previewHref: string | null; hiddenHrefs?: string[]; flagged?: string[] }) {
+  // Feature switches: drop menu items for modules that are Off, and tag ones that are Admins-only
+  const ENTRIES = ALL_ENTRIES.filter(e => isGroup(e) || !hiddenHrefs.includes(e.href));
+  const tag = (href: string) => (flagged.includes(href) ? " (admins only)" : "");
   const pathname = usePathname();
   const [open, setOpen] = useState<string | null>(null);
   const [mobile, setMobile] = useState(false);
@@ -59,7 +62,7 @@ export default function AdminNav({ previewHref }: { previewHref: string | null }
               </div>
             )}
           </div>
-        ) : <Link key={e.href} href={e.href} className={linkCls(active(e.href))} aria-current={active(e.href) ? "page" : undefined}>{e.label}</Link>)}
+        ) : <Link key={e.href} href={e.href} className={linkCls(active(e.href))} aria-current={active(e.href) ? "page" : undefined}>{e.label}{tag(e.href)}</Link>)}
         {previewHref && <a href={previewHref} target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 text-sm font-medium text-blue-600 hover:text-blue-800 whitespace-nowrap">Preview site ↗</a>}
       </nav>
 
@@ -71,7 +74,7 @@ export default function AdminNav({ previewHref }: { previewHref: string | null }
               <p className="px-3 pt-2 text-xs font-semibold uppercase tracking-wide text-gray-400">{e.label}</p>
               {e.items.map(i => <Link key={i.href} href={i.href} className={`block ${linkCls(active(i.href))}`}>{i.label}</Link>)}
             </div>
-          ) : <Link key={e.href} href={e.href} className={`block ${linkCls(active(e.href))}`}>{e.label}</Link>)}
+          ) : <Link key={e.href} href={e.href} className={`block ${linkCls(active(e.href))}`}>{e.label}{tag(e.href)}</Link>)}
           {previewHref && <a href={previewHref} target="_blank" rel="noopener noreferrer" className="block px-3 py-2 text-sm font-medium text-blue-600">Preview site ↗</a>}
         </nav>
       )}

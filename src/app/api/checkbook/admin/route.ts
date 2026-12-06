@@ -2,10 +2,13 @@ import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import * as admin from "@/lib/checkbook/admin";
+import { gateApi } from "@/lib/modules/server";
 
 export const dynamic = "force-dynamic";
 
 async function guard(townId: string | null) {
+  const off = await gateApi("checkbook");
+  if (off) return { error: off };
   const user = await getCurrentUser();
   if (!user) return { error: NextResponse.json({ error: "Not signed in." }, { status: 401 }) };
   if (!townId) return { error: NextResponse.json({ error: "townId is required." }, { status: 400 }) };

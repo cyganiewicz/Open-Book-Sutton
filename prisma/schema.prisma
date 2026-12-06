@@ -19,6 +19,7 @@ model Town {
   siteText     String   @default("")
   checkbookSettings String @default("")
   capitalSettings   String @default("")
+  moduleSettings    String @default("")
   inviteCode      String   @default("")
   allowedDomains  String   @default("")
   accountCodeRules String   @default("")

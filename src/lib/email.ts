@@ -10,6 +10,7 @@
 // Every attempt is recorded in the EmailLog table so problems are visible in Admin → Email.
 
 import { prisma } from "@/lib/db";
+import { stagingEmailPlan, stagingSummary } from "@/lib/environment";
 
 export function emailConfig() {
   const from = process.env.EMAIL_FROM || "OpenBook <openbook@suttonma.gov>";
@@ -19,6 +20,7 @@ export function emailConfig() {
     domain: from.match(/@([^>\s]+)/)?.[1] ?? null,
     replyTo: process.env.EMAIL_REPLY_TO || null,
     usingDefaultSender: !process.env.EMAIL_FROM,
+    ...stagingSummary(),
   };
 }
 
@@ -75,6 +77,25 @@ async function record(o: SendOptions, to: string[], status: SendResult["status"]
 export async function sendEmail(o: SendOptions): Promise<SendResult> {
   const to = (Array.isArray(o.to) ? o.to : [o.to]).map(t => t.trim()).filter(t => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(t));
   if (to.length === 0) return { ok: false, status: "skipped", error: "No valid recipient address." };
+
+  // Staging never emails real people: block, or redirect everything to one safe address.
+  const plan = stagingEmailPlan();
+  if (plan.mode === "block") {
+    const msg = "Staging mode: email is blocked. Set STAGING_EMAIL_TO to receive staging emails at one address.";
+    console.log(`[staging email blocked] ${o.kind} → ${to.join(", ")}: ${o.subject}`);
+    await record(o, to, "skipped", msg);
+    return { ok: false, status: "skipped", error: msg };
+  }
+  if (plan.mode === "redirect") {
+    const originally = to.join(", ");
+    o = {
+      ...o,
+      subject: `[STAGING] ${o.subject}`,
+      text: `[STAGING – originally for: ${originally}]\n\n${o.text}`,
+      html: `<p style="background:#fef3c7;border:1px solid #f59e0b;padding:8px 12px;font:13px sans-serif">STAGING – originally for: ${escapeHtml(originally)}</p>${o.html}`,
+    };
+    to.splice(0, to.length, plan.to);
+  }
 
   const cfg = emailConfig();
   if (!cfg.configured) {

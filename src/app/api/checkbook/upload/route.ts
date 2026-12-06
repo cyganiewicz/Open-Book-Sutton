@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
+import { gateApi } from "@/lib/modules/server";
 import { processExtract, UploadError } from "@/lib/checkbook/ingest";
 
 export const dynamic = "force-dynamic";
@@ -8,6 +9,8 @@ const MAX_FILE_SIZE = 15 * 1024 * 1024; // 15MB
 
 export async function POST(request: Request) {
   // Admin only. (The middleware only guards pages, so every route checks for itself.)
+  const off = await gateApi("checkbook");
+  if (off) return off;
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Not signed in." }, { status: 401 });
 

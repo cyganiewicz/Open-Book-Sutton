@@ -7,6 +7,8 @@
     "build": "next build",
     "start": "prisma migrate deploy && next start",
     "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts",
     "seed": "npx tsx prisma/seed.ts",
     "postinstall": "prisma generate"
   },

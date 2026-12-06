@@ -1,12 +1,18 @@
 import type { Metadata } from "next";
 import Script from "next/script";
 import "./globals.css";
+import { isStaging } from "@/lib/environment";
 
-export const metadata: Metadata = {
-  title: "OpenBook — Municipal Budget Transparency",
-  description:
-    "A budget transparency platform for Massachusetts municipalities.",
-};
+export const dynamic = "force-dynamic"; // read APP_ENV at request time, not frozen at build time
+
+export function generateMetadata(): Metadata {
+  return {
+    title: "OpenBook — Municipal Budget Transparency",
+    description: "A budget transparency platform for Massachusetts municipalities.",
+    // Staging must never appear in search results
+    ...(isStaging() ? { robots: { index: false, follow: false } } : {}),
+  };
+}
 
 export default function RootLayout({
   children,
@@ -14,6 +20,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   const GA_ID = "G-YNYBDJ25XK"; // Replace with your Google Analytics Measurement ID
+  const staging = isStaging();
 
   return (
     <html lang="en" className="h-full">
@@ -32,9 +39,15 @@ export default function RootLayout({
         >
           Skip to main content
         </a>
+        {staging && (
+          <div role="status" style={{ background: "#b45309", color: "#fff", textAlign: "center", fontSize: 13, fontWeight: 600, padding: "6px 12px" }}>
+            STAGING – test copy. Not the live site. Data here is not real and email does not go to real people.
+          </div>
+        )}
         {children}
 
-        {/* Google Analytics */}
+        {/* Google Analytics (skipped on staging so test visits don't pollute the real numbers) */}
+        {!staging && <>
         <Script
           src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}
           strategy="afterInteractive"
@@ -47,6 +60,7 @@ export default function RootLayout({
             gtag('config', '${GA_ID}');
           `}
         </Script>
+        </>}
       </body>
     </html>
   );

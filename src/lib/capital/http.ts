@@ -2,10 +2,13 @@ import { NextResponse } from "next/server";
 import { CapitalError } from "./projects";
 import { getActor } from "./actor";
 import type { Actor } from "./permissions";
+import { gateApi } from "@/lib/modules/server";
 
 /** Runs a handler and turns our errors into clean JSON responses (never leaks internals) */
 export async function guarded(fn: () => Promise<Response>): Promise<Response> {
   try {
+    const blocked = await gateApi("capital"); // feature switch: Off / Admins only
+    if (blocked) return blocked;
     return await fn();
   } catch (e) {
     if (e instanceof CapitalError) return NextResponse.json({ error: e.message, details: e.details ?? [] }, { status: e.status });

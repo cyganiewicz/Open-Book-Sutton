@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import HelpBox from "@/components/admin/HelpBox";
 
 interface Status {
-  config: { configured: boolean; from: string; domain: string | null; replyTo: string | null; usingDefaultSender: boolean; appUrl: string; appUrlFromEnv: boolean; appUrlIsLocal: boolean };
+  config: { configured: boolean; from: string; domain: string | null; replyTo: string | null; usingDefaultSender: boolean; staging: boolean; emailMode: string; redirectTo: string | null; appUrl: string; appUrlFromEnv: boolean; appUrlIsLocal: boolean };
   last30Days: Record<string, number>;
   log: { id: string; kind: string; toAddress: string; subject: string; status: string; error: string | null; createdAt: string }[];
   adminEmail: string;
@@ -46,6 +46,12 @@ export default function AdminEmailPage() {
       <div><h1 className="text-2xl font-semibold tracking-tight">Email</h1><p className="text-gray-500 mt-1 text-sm">OpenBook sends staff invitations, password resets, and capital-process notices through Resend.</p></div>
       {msg && <p role="status" className="text-sm text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">{msg}</p>}
       {err && <p role="alert" className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{err}</p>}
+
+      {c.staging && (
+        <p role="status" className="text-sm text-amber-900 bg-amber-50 border border-amber-300 rounded-lg px-4 py-3">
+          <strong>Staging environment.</strong> {c.emailMode === "redirect" ? `Every email is redirected to ${c.redirectTo} and marked [STAGING]. No one else receives anything.` : "Email is blocked: nothing is sent. Set STAGING_EMAIL_TO in this environment's variables to receive staging emails at one address."}
+        </p>
+      )}
 
       <section className="bg-white border border-gray-200 rounded-xl p-5 space-y-3">
         <h2 className="font-semibold text-gray-900">Setup checklist</h2>

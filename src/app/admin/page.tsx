@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { emailConfig } from "@/lib/email";
+import { parseModuleSettings } from "@/lib/modules/registry";
 import { parseCapitalSettings, planYears, submissionsOpenNow } from "@/lib/capital/constants";
 
 const ago = (d: Date | null | undefined) => {
@@ -19,6 +20,9 @@ export default async function AdminHome() {
   const town = await prisma.town.findFirst();
   if (!town) redirect("/admin/setup"); // first run only
 
+  const modes = parseModuleSettings(town.moduleSettings);
+  const capOn = modes.capital !== "off";
+  const ckOn = modes.checkbook !== "off";
   const week = new Date(Date.now() - 7 * 86400000);
   const [lastUpload, uploadCount, ckPublished, ckHeld, ckVendors, ckBatch, capGroups, capChange, staffCount, invites, failedEmails, adminDeptless] = await Promise.all([
     prisma.upload.findFirst({ where: { townId: town.id }, orderBy: { createdAt: "desc" }, select: { createdAt: true, dataCategory: true } }),
@@ -46,11 +50,11 @@ export default async function AdminHome() {
   const todo: { href: string; text: string; tone: "amber" | "blue" }[] = [];
   if (!email.configured) todo.push({ href: "/admin/email", text: "Email isn't set up yet, so invitations and notices can't be sent.", tone: "amber" });
   if (failedEmails > 0) todo.push({ href: "/admin/email", text: `${failedEmails} email${failedEmails === 1 ? "" : "s"} failed to send in the last 7 days.`, tone: "amber" });
-  if (capChange > 0) todo.push({ href: "/admin/capital", text: `${capChange} change request${capChange === 1 ? "" : "s"} from departments on funded projects.`, tone: "blue" });
-  if (awaiting > 0) todo.push({ href: "/admin/capital", text: `${awaiting} capital request${awaiting === 1 ? "" : "s"} awaiting your review.`, tone: "blue" });
-  if (ckVendors > 0) todo.push({ href: "/admin/checkbook", text: `${ckVendors} checkbook vendor${ckVendors === 1 ? "" : "s"} need to be classified.`, tone: "amber" });
-  if (ckHeld > 0) todo.push({ href: "/admin/checkbook", text: `${ckHeld} checkbook payment${ckHeld === 1 ? " is" : "s are"} on hold for review.`, tone: "amber" });
-  if (adminDeptless > 0 && capTotal > 0) todo.push({ href: "/admin/capital", text: `${adminDeptless} capital department${adminDeptless === 1 ? " has" : "s have"} no department head assigned yet.`, tone: "blue" });
+  if (capOn && capChange > 0) todo.push({ href: "/admin/capital", text: `${capChange} change request${capChange === 1 ? "" : "s"} from departments on funded projects.`, tone: "blue" });
+  if (capOn && awaiting > 0) todo.push({ href: "/admin/capital", text: `${awaiting} capital request${awaiting === 1 ? "" : "s"} awaiting your review.`, tone: "blue" });
+  if (ckOn && ckVendors > 0) todo.push({ href: "/admin/checkbook", text: `${ckVendors} checkbook vendor${ckVendors === 1 ? "" : "s"} need to be classified.`, tone: "amber" });
+  if (ckOn && ckHeld > 0) todo.push({ href: "/admin/checkbook", text: `${ckHeld} checkbook payment${ckHeld === 1 ? " is" : "s are"} on hold for review.`, tone: "amber" });
+  if (capOn && adminDeptless > 0 && capTotal > 0) todo.push({ href: "/admin/capital", text: `${adminDeptless} capital department${adminDeptless === 1 ? " has" : "s have"} no department head assigned yet.`, tone: "blue" });
   if (invites > 0) todo.push({ href: "/admin/users", text: `${invites} staff invitation${invites === 1 ? "" : "s"} not yet accepted.`, tone: "blue" });
 
   const Card = ({ href, title, lines, cta }: { href: string; title: string; lines: string[]; cta: string }) => (
@@ -80,10 +84,10 @@ export default async function AdminHome() {
       </section>
 
       <div className="grid md:grid-cols-2 gap-4">
-        <Card href="/admin/capital" title="Capital Improvement Program" cta="Open capital"
-          lines={[`FY${years[0]}–FY${years[years.length - 1]} cycle · FY${settings.adoptedFY} adopted`, `${capTotal} projects: ${cap.approved ?? 0} funded, ${awaiting} awaiting review, ${cap.draft ?? 0} drafts`, open ? `Departments can edit${settings.submissionDeadline ? ` until ${new Date(settings.submissionDeadline.slice(0, 10) + "T12:00:00").toLocaleDateString("en-US", { dateStyle: "medium" })}` : ""}` : "Editing is closed to departments"]} />
-        <Card href="/admin/checkbook" title="Open Checkbook" cta="Open checkbook"
-          lines={[`${ckPublished.toLocaleString()} payments published`, `Last upload: ${ago(ckBatch?.createdAt)}`, ckHeld + ckVendors > 0 ? `${ckVendors} vendors and ${ckHeld} payments need review` : "Nothing waiting for review"]} />
+        {capOn && <Card href="/admin/capital" title="Capital Improvement Program" cta="Open capital"
+          lines={[`FY${years[0]}–FY${years[years.length - 1]} cycle · FY${settings.adoptedFY} adopted`, `${capTotal} projects: ${cap.approved ?? 0} funded, ${awaiting} awaiting review, ${cap.draft ?? 0} drafts`, open ? `Departments can edit${settings.submissionDeadline ? ` until ${new Date(settings.submissionDeadline.slice(0, 10) + "T12:00:00").toLocaleDateString("en-US", { dateStyle: "medium" })}` : ""}` : "Editing is closed to departments"]} />}
+        {ckOn && <Card href="/admin/checkbook" title="Open Checkbook" cta="Open checkbook"
+          lines={[`${ckPublished.toLocaleString()} payments published`, `Last upload: ${ago(ckBatch?.createdAt)}`, ckHeld + ckVendors > 0 ? `${ckVendors} vendors and ${ckHeld} payments need review` : "Nothing waiting for review"]} />}
         <Card href="/admin/upload" title="Budget data" cta="Upload or review data"
           lines={[`${uploadCount} uploads`, lastUpload ? `Last upload: ${ago(lastUpload.createdAt)} (${lastUpload.dataCategory})` : "No uploads yet"]} />
         <Card href="/admin/users" title="People and email" cta="Manage users"
@@ -91,7 +95,7 @@ export default async function AdminHome() {
       </div>
 
       <p className="text-sm text-gray-500">
-        Looking for something else? <Link href="/admin/setup" className="text-blue-600 hover:underline">Site settings</Link> · <a href={`/${town.slug}`} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">View the public site ↗</a>
+        Looking for something else? <Link href="/admin/setup" className="text-blue-600 hover:underline">Site settings</Link> · <Link href="/admin/modules" className="text-blue-600 hover:underline">Features</Link> · <a href={`/${town.slug}`} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">View the public site ↗</a>
       </p>
     </div>
   );

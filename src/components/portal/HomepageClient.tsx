@@ -125,9 +125,11 @@ function Rule() {
 }
 
 // ── Main component ────────────────────────────────────────────
-export default function HomepageClient({ town, data, siteText, budgetSectionBody }: { town: TownData; data: BudgetData; siteText: SiteText; budgetSectionBody: string }) {
+export default function HomepageClient({ town, data, siteText, budgetSectionBody, capitalLive = true }: { town: TownData; data: BudgetData; siteText: SiteText; budgetSectionBody: string; capitalLive?: boolean }) {
   const color = town.primaryColor;
   const slug = town.slug;
+  // When the Capital feature switch isn't On for this visitor, point those links at Expenses instead of a dead page
+  const capitalHref = capitalLive ? `/${slug}/capital` : `/${slug}/expenses`;
 
   const {
     hasData, expYear, revYear, latestCapYear,
@@ -217,7 +219,7 @@ export default function HomepageClient({ town, data, siteText, budgetSectionBody
                     <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12h15m0 0l-6.75-6.75M19.5 12l-6.75 6.75" />
                   </svg>
                 </Link>
-                <Link href={`/${slug}/capital`}
+                <Link href={capitalHref}
                   className="inline-flex items-center gap-2 px-6 py-3 rounded-lg text-sm font-semibold border border-white/30 text-white hover:bg-white/10 transition-all">
                   {siteText.heroCtaSecondary}
                 </Link>
@@ -347,7 +349,7 @@ export default function HomepageClient({ town, data, siteText, budgetSectionBody
                   step: "04",
                   title: siteText.followStep4Title,
                   body: siteText.followStep4Body,
-                  href: `/${slug}/capital`,
+                  href: capitalHref,
                   icon: (
                     <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M12 18v-5.25m0 0a6.01 6.01 0 001.5-.189m-1.5.189a6.01 6.01 0 01-1.5-.189m3.75 7.478a12.06 12.06 0 01-4.5 0m3.75 2.383a14.406 14.406 0 01-3 0M14.25 18v-.192c0-.983.658-1.823 1.508-2.316a7.5 7.5 0 10-7.517 0c.85.493 1.509 1.333 1.509 2.316V18" />
@@ -638,7 +640,7 @@ export default function HomepageClient({ town, data, siteText, budgetSectionBody
                         <p className="text-white/50 text-xs">Capital Investment</p>
                       </div>
                     </div>
-                    <Link href={`/${slug}/capital`}
+                    <Link href={capitalHref}
                       className="inline-flex items-center gap-2 px-6 py-3 rounded-lg text-sm font-bold transition-all hover:scale-105"
                       style={{ backgroundColor: T.gold2, color: "#1a1a1a" }}>
                       Explore Capital Plan
@@ -662,7 +664,7 @@ export default function HomepageClient({ town, data, siteText, budgetSectionBody
                       </div>
                     ))}
                     <div className="text-center pt-2">
-                      <Link href={`/${slug}/capital`}
+                      <Link href={capitalHref}
                         className="text-xs font-bold flex items-center justify-center gap-1 hover:gap-2 transition-all"
                         style={{ color: T.gold2 }}>
                         View all projects →
@@ -783,7 +785,7 @@ export default function HomepageClient({ town, data, siteText, budgetSectionBody
                   icon: "📄",
                 },
                 {
-                  href: `/${slug}/capital`,
+                  href: capitalHref,
                   title: "Capital Plan",
                   desc: "Multi-year capital improvement plan and project investments.",
                   icon: "🏗️",

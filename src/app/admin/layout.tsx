@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import AdminLogoutButton from "@/components/admin/LogoutButton";
 import AdminNav from "@/components/admin/AdminNav";
+import { MODULE_ADMIN_HREFS, parseModuleSettings } from "@/lib/modules/registry";
 
 export default async function AdminLayout({
   children,
@@ -17,7 +18,10 @@ export default async function AdminLayout({
     return <>{children}</>;
   }
 
-  const town = await prisma.town.findFirst({ select: { slug: true } });
+  const town = await prisma.town.findFirst({ select: { slug: true, moduleSettings: true } });
+  const modes = parseModuleSettings(town?.moduleSettings);
+  const hiddenHrefs = Object.entries(modes).filter(([, m]) => m === "off").flatMap(([k]) => MODULE_ADMIN_HREFS[k] ?? []);
+  const flagged = Object.entries(modes).filter(([, m]) => m === "admin").flatMap(([k]) => MODULE_ADMIN_HREFS[k] ?? []);
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -27,7 +31,7 @@ export default async function AdminLayout({
             OpenBook <span className="text-gray-500 font-normal">Admin</span>
           </Link>
           <div className="flex items-center gap-3 min-w-0">
-            <AdminNav previewHref={town ? `/${town.slug}` : null} />
+            <AdminNav previewHref={town ? `/${town.slug}` : null} hiddenHrefs={hiddenHrefs} flagged={flagged} />
             <AdminLogoutButton />
           </div>
         </div>

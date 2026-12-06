@@ -9,6 +9,8 @@ interface PortalHeaderProps {
   townSlug: string;
   primaryColor: string;
   logoUrl?: string | null;
+  /** Nav paths to leave out, e.g. ["/capital"] when that feature switch is not On for the public. */
+  hiddenPaths?: string[];
 }
 
 const PRIMARY_LABELS = ["Overview", "Expenses", "Revenues", "Capital", "Checkbook"];
@@ -24,14 +26,15 @@ const NAV_ITEMS = [
   { label: "FAQ", path: "/faq" },
 ];
 
-const PRIMARY = () => NAV_ITEMS.filter(i => PRIMARY_LABELS.includes(i.label));
-const MORE = () => NAV_ITEMS.filter(i => !PRIMARY_LABELS.includes(i.label));
+const PRIMARY = (hidden: string[]) => NAV_ITEMS.filter(i => PRIMARY_LABELS.includes(i.label) && !hidden.includes(i.path));
+const MORE = (hidden: string[]) => NAV_ITEMS.filter(i => !PRIMARY_LABELS.includes(i.label) && !hidden.includes(i.path));
 
 export default function PortalHeader({
   townName,
   townSlug,
   primaryColor,
   logoUrl,
+  hiddenPaths = [],
 }: PortalHeaderProps) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
@@ -106,7 +109,7 @@ export default function PortalHeader({
 
             {/* Desktop nav */}
             <nav className="hidden md:flex items-center gap-0.5" aria-label="Main navigation">
-              {PRIMARY().map((item) => (
+              {PRIMARY(hiddenPaths).map((item) => (
                 <Link
                   key={item.label}
                   href={`/${townSlug}${item.path}`}
@@ -127,7 +130,7 @@ export default function PortalHeader({
               ))}
               <div className="relative" ref={moreRef}>
                 {(() => {
-                  const moreActive = MORE().some(i => isActive(i.path));
+                  const moreActive = MORE(hiddenPaths).some(i => isActive(i.path));
                   return (
                     <button
                       type="button"
@@ -147,7 +150,7 @@ export default function PortalHeader({
                 })()}
                 {moreOpen && (
                   <div role="menu" className="absolute right-0 mt-1 w-48 rounded-lg border border-gray-200 bg-white shadow-lg py-1 z-50">
-                    {MORE().map(item => (
+                    {MORE(hiddenPaths).map(item => (
                       <Link key={item.label} href={`/${townSlug}${item.path}`} role="menuitem"
                         className={`block px-4 py-2 text-sm ${isActive(item.path) ? "bg-gray-100 font-semibold text-gray-900" : "text-gray-700 hover:bg-gray-50"}`}
                         aria-current={isActive(item.path) ? "page" : undefined}>
@@ -206,7 +209,7 @@ export default function PortalHeader({
                 <p className="text-xs text-gray-400 uppercase tracking-wider" style={{ fontSize: "0.6rem" }}>OpenBook</p>
               </div>
             </div>
-            {NAV_ITEMS.map((item) => (
+            {NAV_ITEMS.filter(i => !hiddenPaths.includes(i.path)).map((item) => (
               <Link
                 key={item.label}
                 href={`/${townSlug}${item.path}`}

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import PortalHeader from "@/components/portal/PortalHeader";
 import Link from "next/link";
+import { moduleAllowed } from "@/lib/modules/server";
 
 export default async function TownLayout({
   children,
@@ -16,6 +17,11 @@ export default async function TownLayout({
 
   if (!town || !town.published) return notFound();
 
+  // Feature switches: leave a module out of the public menu unless the current visitor may use it
+  const hiddenPaths: string[] = [];
+  if (!(await moduleAllowed("capital", town.id))) hiddenPaths.push("/capital");
+  if (!(await moduleAllowed("checkbook", town.id))) hiddenPaths.push("/checkbook");
+
   const isOverviewPage = false; // layout doesn't know the page; header handles it
 
   return (
@@ -25,6 +31,7 @@ export default async function TownLayout({
         townSlug={town.slug}
         primaryColor={town.primaryColor}
         logoUrl={town.logoUrl}
+        hiddenPaths={hiddenPaths}
       />
       <main
         id="main-content"
@@ -79,7 +86,7 @@ export default async function TownLayout({
                 { label: "Overview", href: `/${town.slug}` },
                 { label: "Expenses", href: `/${town.slug}/expenses` },
                 { label: "Revenues", href: `/${town.slug}/revenues` },
-                { label: "Capital", href: `/${town.slug}/capital` },
+                ...(hiddenPaths.includes("/capital") ? [] : [{ label: "Capital", href: `/${town.slug}/capital` }]),
                 { label: "Budget Book", href: `/${town.slug}/budget-book` },
                 { label: "FAQ", href: `/${town.slug}/faq` },
                 ...(town.contactEmail ? [{ label: "Contact", href: `mailto:${town.contactEmail}` }] : []),

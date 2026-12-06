@@ -1,12 +1,16 @@
+export const dynamic = "force-dynamic";
 import Link from "next/link";
 import { getCurrentStaff } from "@/lib/staff-auth";
 import StaffLogoutButton from "@/components/staff/LogoutButton";
+import { gatePage } from "@/lib/modules/server";
 
 export default async function StaffLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  // The whole staff portal exists for capital planning, so it follows that feature switch.
+  await gatePage("capital");
   const staff = await getCurrentStaff();
 
   // If not authenticated, render children without chrome (for login/register pages)

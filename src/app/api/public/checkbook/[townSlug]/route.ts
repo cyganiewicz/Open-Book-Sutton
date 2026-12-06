@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { gateApi } from "@/lib/modules/server";
 import { parseFilters, searchCheckbook } from "@/lib/checkbook/public";
 
 export const dynamic = "force-dynamic";
@@ -11,6 +12,8 @@ export async function GET(
   const { townSlug } = await params;
   const town = await prisma.town.findUnique({ where: { slug: townSlug }, select: { id: true, published: true } });
   if (!town || !town.published) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  const off = await gateApi("checkbook", town.id);
+  if (off) return off;
 
   const filters = parseFilters(new URL(request.url).searchParams);
   return NextResponse.json(await searchCheckbook(town.id, filters), {
