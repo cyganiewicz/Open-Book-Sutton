@@ -1,7 +1,7 @@
 import {parseModuleSettings,applyModuleChanges} from "../src/lib/modules/registry";
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {blank,validateWorkspace,debtSchedule,debtSnapshot,readWorkspace,type Issue} from '../src/lib/finance-workspace';
+import {blank,validateWorkspace,debtSchedule,debtSnapshot,readWorkspace,scheduleOpeningDate,type Issue} from '../src/lib/finance-workspace';
 const issue:Issue={id:'a',name:'School bond',purpose:'School',instrument:'Bond',issued:'2020-01-01',maturity:'2028-07-01',original:'200',balance:'100',asOf:'2026-06-30',source:'Official schedule',projects:['p1','p2'],payments:[{date:'2027-06-30',principal:'40',interest:'5'},{date:'2027-07-01',principal:'60',interest:'3'}]};
 test('July fiscal year boundary and single counting of multiple project links',()=>{validateWorkspace({...blank(),issues:[issue]});assert.deepEqual(debtSchedule([issue]),[[2027,{principal:40,interest:5}],[2028,{principal:60,interest:3}]]);assert.equal(debtSnapshot([issue])['debt-inventory'].rows[0][1],'100');});
 test('reject overpayment and incomplete publication',()=>{assert.throws(()=>validateWorkspace({...blank(),issues:[{...issue,balance:'90'}]}));assert.throws(()=>debtSnapshot([{...issue,payments:issue.payments.slice(0,1)}]));});
@@ -28,3 +28,16 @@ test('unreconciled imported schedule can be saved privately but cannot publish',
  assert.equal(readWorkspace(JSON.stringify(saved)).issues[0].payments.length,2);
  assert.throws(()=>debtSnapshot(saved.issues),/exceeds outstanding/);
 });
+
+test('remaining schedule can publish without original principal or manually entered balance',()=>{
+ const remaining={...issue,original:'',balance:'',issued:'',maturity:'',source:''};
+ const persisted=readWorkspace(JSON.stringify(validateWorkspace({...blank(),issues:[remaining]},true)));
+ assert.equal(persisted.issues[0].payments.length,2);
+ assert.equal(debtSnapshot(persisted.issues)['debt-inventory'].rows[0][1],'100.00');
+ assert.match(debtSnapshot(persisted.issues)['debt-inventory'].rows[0][3],/calculated/);
+});
+test('known original principal remains a validation constraint when provided',()=>{
+ assert.throws(()=>debtSnapshot([{...issue,original:'90',balance:''}]),/exceeds original/);
+});
+
+test('suggested balance date precedes first scheduled fiscal year',()=>{assert.equal(scheduleOpeningDate([{date:'2027-02-15',principal:'250000',interest:'0'}],7),'2026-06-30');assert.equal(scheduleOpeningDate([{date:'',fiscalYear:'2027',principal:'10',interest:'0'}],1),'2026-12-31');});
