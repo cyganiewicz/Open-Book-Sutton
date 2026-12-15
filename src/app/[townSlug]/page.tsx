@@ -1,3 +1,4 @@
+import {reserveSnapshotRows} from "@/lib/public-finance";
 import { TRANSPARENCY } from "@/lib/transparency";
 export const dynamic = "force-dynamic";
 
@@ -86,7 +87,7 @@ export default async function TownHomePage({
   // Reserves summary
   const reserveYears = [...new Set(reserveRows.map(r => r.fiscalYear))].sort().reverse();
   const reserveYear = reserveYears[0] || "";
-  const latestReserveRows = reserveRows.filter(r => r.fiscalYear === reserveYear);
+  const latestReserveRows = reserveSnapshotRows(reserveRows.filter(r => r.fiscalYear === reserveYear));
   const totalReserves = latestReserveRows.reduce((s, r) => s + r.amount, 0);
   const reserveByFund: Record<string, number> = {};
   for (const r of latestReserveRows) {
@@ -97,7 +98,7 @@ export default async function TownHomePage({
 
   const capitalLive = await moduleAllowed("capital", town.id);
 
-  const financeLinks = (await Promise.all(TRANSPARENCY.map(async m=>await moduleAllowed(m.key,town.id)?{label:m.label,description:m.description,path:`/finance/${m.key}`}:null))).filter((m): m is NonNullable<typeof m>=>m!==null);
+  const financeLinks = (await Promise.all(TRANSPARENCY.filter(m=>m.key==="outlook").map(async m=>await moduleAllowed(m.key,town.id)?{label:m.label,description:m.description,path:`/finance/${m.key}`}:null))).filter((m): m is NonNullable<typeof m>=>m!==null);
   return (
     <HomepageClient
       financeLinks={financeLinks}

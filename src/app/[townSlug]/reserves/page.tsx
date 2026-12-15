@@ -1,3 +1,5 @@
+import {reserveSnapshotRows} from "@/lib/public-finance";
+import Disclosure from "@/components/portal/Disclosure";
 import { StoryNote } from "@/components/portal/PublicStory";
 export const dynamic = "force-dynamic";
 
@@ -16,18 +18,18 @@ export default async function ReservesPage({
   const town = await prisma.town.findUnique({ where: { slug: townSlug } });
   if (!town) return notFound();
 
-  const allRows = await prisma.budgetRow.findMany({
+  const allRows = reserveSnapshotRows(await prisma.budgetRow.findMany({
     where: { townId: town.id, dataCategory: "reserves" },
     orderBy: [{ fiscalYear: "asc" }],
-  });
+  }));
 
   if (allRows.length === 0) {
     return (
       <div className="space-y-0">
         <FinancialPageHeader
-          title="Planning for financial resilience"
+          title="Financial health"
           fiscalYear=""
-          description="Track municipal reserve funds, stabilization balances, and free cash across fiscal years."
+          description="Explore reserve balances, debt service and financial policies where published."
           breadcrumb="OpenBook / Financial Explorer"
         />
         <div className="text-center py-24 border-2 border-dashed border-gray-200 rounded-2xl">
@@ -37,6 +39,7 @@ export default async function ReservesPage({
             Upload reserves data from the admin panel to populate this page.
           </p>
         </div>
+        <Disclosure town={town} code="debt"/><Disclosure town={town} code="debt-inventory"/><Disclosure town={town} code="policies"/>
       </div>
     );
   }
@@ -66,7 +69,7 @@ export default async function ReservesPage({
       fundMap.set(name, { name, category, balances: {} });
     }
     const fund = fundMap.get(name)!;
-    // Sum amounts for the same fund/year (handles budget vs actual)
+    // Sum amounts within the selected reporting basis.
     fund.balances[row.fiscalYear] = (fund.balances[row.fiscalYear] || 0) + row.amount;
   }
 
@@ -100,7 +103,7 @@ export default async function ReservesPage({
       "Fund Name": fund.name,
       "Category": fund.category,
       "Fiscal Year": year,
-      "Balance": fund.balances[year] ? formatCurrency(fund.balances[year]) : "",
+      "Balance": fund.balances[year] !== undefined ? formatCurrency(fund.balances[year]) : "",
     }))
   );
 
@@ -109,9 +112,9 @@ export default async function ReservesPage({
   return (
     <div className="space-y-0">
       <FinancialPageHeader
-        title="Planning for financial resilience"
+        title="Financial health"
         fiscalYear={latestYear}
-        description="Track municipal reserve funds, stabilization balances, and free cash across fiscal years."
+        description="Explore reserve balances, debt service and financial policies where published."
         exportData={exportData}
         exportFilename={`${town.slug}-reserves-fy${latestYear}`}
         meta={metaStr}
@@ -236,7 +239,7 @@ export default async function ReservesPage({
         </div>
 
         {/* ── Client component for charts + table ─────────────── */}
-        <StoryNote title="What reserves mean">Reserve balances are a snapshot of reported funds, not recurring revenue or necessarily money available for any purpose. Restrictions, policy targets and reporting dates matter.</StoryNote>
+        <StoryNote title="What reserves mean">Reserve balances are a snapshot of reported funds, not recurring revenue or necessarily money available for any purpose. Restrictions, policy targets and reporting dates matter. For each fund and year, actual amounts take precedence; budget amounts are used when no actual is published. Totals may therefore combine reporting bases.</StoryNote>
           <ReservesClient
           funds={funds}
           allYears={allYears}
@@ -278,6 +281,7 @@ export default async function ReservesPage({
           </div>
         </div>
       </div>
+    <Disclosure town={town} code="debt"/><Disclosure town={town} code="debt-inventory"/><Disclosure town={town} code="policies"/>
     </div>
   );
 }

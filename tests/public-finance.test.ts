@@ -1,0 +1,7 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {reserveSnapshotRows,revenueShares} from '../src/lib/public-finance';
+import {validateEntry,emptyEntry,readEntries} from '../src/lib/transparency';
+test('reserve reporting basis prefers actual including zero, without mixing duplicates',()=>{const row={fiscalYear:'2026',lineItem:'Free cash',fundName:null,department:null};const actual={...row,amountType:'actual',amount:0};const budget={...row,amountType:'budget',amount:100};const other={...budget,lineItem:'Stabilization'};assert.deepEqual(reserveSnapshotRows([budget,actual,other]),[actual,other]);});
+test('revenue composition uses published amounts and omits misleading proportions',()=>{assert.deepEqual(revenueShares([{label:'Taxes',amount:80},{label:'Aid',amount:20}])?.map(r=>r.share),[80,20]);assert.equal(revenueShares([{label:'Adjustment',amount:-1},{label:'Taxes',amount:10}]),null);assert.equal(revenueShares([]),null);});
+test('inventory validates outstanding principal and legacy tax rates survive',()=>{const entry={...emptyEntry(),rows:[['Bond','1000','2030','']]};assert.deepEqual(validateEntry(entry,'debt-inventory'),entry);assert.throws(()=>validateEntry({...entry,rows:[['Bond','-1','','']]},'debt-inventory'));const rates={...emptyEntry(),rows:[['FY2026','12.5','','']]};assert.deepEqual(readEntries(JSON.stringify({taxpayer:rates})).taxpayer,rates);});

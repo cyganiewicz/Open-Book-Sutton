@@ -1,3 +1,5 @@
+import {revenueShares} from "@/lib/public-finance";
+import Disclosure from "@/components/portal/Disclosure";
 export const dynamic = "force-dynamic";
 import { FinancialTrend, StoryNote } from "@/components/portal/PublicStory";
 
@@ -67,6 +69,9 @@ export default async function RevenuesPage({
     ? allRowsClassified.filter(r => r.fiscalYear === previousYear && r.amountType === (yearTypes[previousYear] ?? "budget"))
     : [];
 
+  const groupedRevenue = new Map<string,number>();
+  for(const row of current){const label=row.category1||"Other";groupedRevenue.set(label,(groupedRevenue.get(label)||0)+row.amount);}
+  const shares=revenueShares([...groupedRevenue].map(([label,amount])=>({label,amount})));
   const totalRevenue = current.reduce((s, r) => s + r.amount, 0);
   const prevTotal = prev.reduce((s, r) => s + r.amount, 0);
 
@@ -247,6 +252,8 @@ export default async function RevenuesPage({
       />
 
       <FinancialTrend rows={trendRows} title="Published revenue history" />
+      {shares&&<section className="ob-story-chart"><p className="ob-eyebrow">FY{currentYear} / Published budget</p><h2>For every $100 in budgeted revenue</h2><p className="text-sm text-gray-600 mt-2">Calculated from the published revenue categories. This is not an allocation of an individual tax bill.</p><div className="ob-v4-share" aria-hidden="true">{shares.map((r,i)=><span key={r.label} style={{width:`${r.share}%`,background:["#087f6b","#275d95","#a66526","#65988b","#69758b"][i%5]}}/>)}</div><div className="grid sm:grid-cols-2 gap-3">{shares.map((r,i)=><div key={r.label} className="ob-v4-share-label"><span style={{background:["#087f6b","#275d95","#a66526","#65988b","#69758b"][i%5]}}/><div className="flex-1"><strong>{r.label}</strong><p className="text-sm text-gray-600">{formatCurrency(r.amount)}</p></div><strong className="tabular-nums">${r.share.toFixed(2)}</strong></div>)}</div></section>}
+      <Disclosure town={town} code="taxpayer"/>
         <StoryNote title="Reading the numbers">Budget amounts describe planned resources; actual amounts describe reported results. Compare like periods and accounting scopes. The download includes published rows across fiscal years and amount types.</StoryNote>
         <section className="ob-detail-heading"><p className="ob-eyebrow">Explore the underlying data</p><h2>Revenue detail</h2><p>Expand categories and choose fiscal-year columns to investigate individual accounts.</p></section>
         <RevenueTable

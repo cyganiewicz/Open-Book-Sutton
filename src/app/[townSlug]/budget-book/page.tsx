@@ -1,3 +1,5 @@
+import Link from "next/link";
+import Disclosure from "@/components/portal/Disclosure";
 import { BudgetComposition, StoryNote } from "@/components/portal/PublicStory";
 import React from "react";
 import { notFound } from "next/navigation";
@@ -237,6 +239,7 @@ export default async function BudgetBookPage({
 
         <nav aria-label="Budget book contents" className="ob-book-contents no-print"><p className="ob-eyebrow">In this budget book</p><a href="#executive">Executive summary</a><a href="#expense-summary">Expense summary</a><a href="#expense-detail">Expense detail</a><a href="#revenue-summary">Revenue summary</a><a href="#revenue-detail">Revenue detail</a>{currentCapital.length>0&&<a href="#capital-detail">Capital projects</a>}</nav>
         <StoryNote title="About this budget book">This is a generated presentation of published financial data, not a substitute for the official adopted budget or audited statements. Fiscal years and reporting scope may differ by dataset.</StoryNote>
+        <p className="my-4"><Link className="underline" href={`/${townSlug}/documents`}>Official budget documents and financial records →</Link></p><Disclosure town={town} code="budget-process"/>
         {/* Executive Summary */}
         <section id="executive" className="mb-12">
           <h2 className="text-2xl font-semibold mb-4 pb-2 border-b-2" style={{ borderColor: town.primaryColor }}>

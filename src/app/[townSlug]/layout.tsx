@@ -87,15 +87,15 @@ export default async function TownLayout({
             <div className="flex flex-wrap gap-x-5 gap-y-1">
               {[
                 { label: "Overview", href: `/${town.slug}` },
-                { label: "Expenses", href: `/${town.slug}/expenses` },
-                { label: "Revenues", href: `/${town.slug}/revenues` },
+                { label: "Operating budget", href: `/${town.slug}/expenses` },
+                { label: "Revenue & taxes", href: `/${town.slug}/revenues` },
                 ...(hiddenPaths.includes("/capital") ? [] : [{ label: "Capital", href: `/${town.slug}/capital` }]),
                 ...(hiddenPaths.includes("/departments") ? [] : [{ label: "Departments", href: `/${town.slug}/departments` }]),
                 { label: "Budget Book", href: `/${town.slug}/budget-book` },
                 { label: "Documents", href: `/${town.slug}/documents` },
-                { label: "Reserves", href: `/${town.slug}/reserves` },
+                { label: "Financial health", href: `/${town.slug}/reserves` },
                 ...(hiddenPaths.includes("/checkbook") ? [] : [{ label: "Checkbook", href: `/${town.slug}/checkbook` }]),
-                ...TRANSPARENCY.filter(m=>!hiddenPaths.includes(`/finance/${m.key}`)).map(m=>({label:m.label,href:`/${town.slug}/finance/${m.key}`})),
+                ...TRANSPARENCY.filter(m=>m.key==="outlook"&&!hiddenPaths.includes(`/finance/${m.key}`)).map(m=>({label:m.label,href:`/${town.slug}/finance/${m.key}`})),
                 { label: "FAQ", href: `/${town.slug}/faq` },
                 ...(town.contactEmail ? [{ label: "Contact", href: `mailto:${town.contactEmail}` }] : []),
               ].map(item => (

@@ -46,7 +46,7 @@ export default function HomepageClient({ town, data, siteText, budgetSectionBody
     ["01", "Operating budget", "Explore spending by department, function and individual line item.", "/expenses"],
     ["02", "Revenue", "Understand the sources that fund municipal services.", "/revenues"],
     ...(capitalLive ? [["03", "Capital plan", "Explore long-term investments in infrastructure and equipment.", "/capital"]] : []),
-    ["04", "Reserves", "Review reserve and stabilization fund information.", "/reserves"],
+    ["04", "Financial health", "Explore reserves, debt service and financial policies.", "/reserves"],
     ...(checkbookLive ? [["05", "Open checkbook", "Explore published municipal payments.", "/checkbook"]] : []),
     ...(departmentsLive ? [["06", "Departments", "Explore departmental information and budgets.", "/departments"]] : []),
     ...financeLinks.map((m,i)=>[String(i+7).padStart(2,"0"),m.label,m.description,m.path]),

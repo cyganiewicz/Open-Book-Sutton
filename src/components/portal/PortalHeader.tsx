@@ -13,23 +13,23 @@ interface PortalHeaderProps {
   hiddenPaths?: string[];
 }
 
-const PRIMARY_LABELS = ["Overview", "Expenses", "Revenues", "Capital", "Checkbook", "Reserves"];
+const PRIMARY_LABELS = ["Overview", "Operating budget", "Revenue & taxes", "Capital investments", "Financial health", "Financial outlook"];
 import { TRANSPARENCY } from "@/lib/transparency";
 const NAV_ITEMS = [
-  ...TRANSPARENCY.map(m=>({label:m.label,path:`/finance/${m.key}`})),
+  ...TRANSPARENCY.filter(m=>m.key==="outlook").map(m=>({label:m.label,path:`/finance/${m.key}`})),
   { label: "Overview", path: "" },
-  { label: "Expenses", path: "/expenses" },
-  { label: "Revenues", path: "/revenues" },
-  { label: "Capital", path: "/capital" },
-  { label: "Reserves", path: "/reserves" },
-  { label: "Checkbook", path: "/checkbook" },
+  { label: "Operating budget", path: "/expenses" },
+  { label: "Revenue & taxes", path: "/revenues" },
+  { label: "Capital investments", path: "/capital" },
+  { label: "Financial health", path: "/reserves" },
+  { label: "Open checkbook", path: "/checkbook" },
   { label: "Departments", path: "/departments" },
   { label: "Documents", path: "/documents" },
   { label: "Budget Book", path: "/budget-book" },
   { label: "FAQ", path: "/faq" },
 ];
 
-const PRIMARY = (hidden: string[]) => NAV_ITEMS.filter(i => PRIMARY_LABELS.includes(i.label) && !hidden.includes(i.path));
+const PRIMARY = (hidden: string[]) => NAV_ITEMS.filter(i => PRIMARY_LABELS.includes(i.label) && !hidden.includes(i.path)).sort((a,b)=>PRIMARY_LABELS.indexOf(a.label)-PRIMARY_LABELS.indexOf(b.label));
 const MORE = (hidden: string[]) => NAV_ITEMS.filter(i => !PRIMARY_LABELS.includes(i.label) && !hidden.includes(i.path));
 
 export default function PortalHeader({
@@ -111,7 +111,7 @@ export default function PortalHeader({
             </Link>
 
             {/* Desktop nav */}
-            <nav className="hidden lg:flex items-center gap-0.5" aria-label="Main navigation">
+            <nav className="hidden xl:flex items-center gap-0.5" aria-label="Main navigation">
               {PRIMARY(hiddenPaths).map((item) => (
                 <Link
                   key={item.label}
@@ -168,7 +168,7 @@ export default function PortalHeader({
             {/* Mobile hamburger */}
             <button
               onClick={() => setMobileOpen(o => !o)}
-              className={`lg:hidden p-2 rounded-md transition-colors ${
+              className={`xl:hidden p-2 rounded-md transition-colors ${
                 scrolled || !isOverview
                   ? "text-gray-600 hover:bg-gray-100"
                   : "text-white hover:bg-white/10"
@@ -189,10 +189,10 @@ export default function PortalHeader({
 
       {/* Mobile nav drawer */}
       {mobileOpen && (
-        <div className="fixed inset-0 z-40 lg:hidden" onClick={() => setMobileOpen(false)}>
+        <div className="fixed inset-0 z-40 xl:hidden" onClick={() => setMobileOpen(false)}>
           <div className="absolute inset-0 bg-black/20" />
           <nav
-            className="absolute top-0 right-0 h-full w-64 bg-white shadow-xl flex flex-col pt-20 px-4"
+            className="absolute top-0 right-0 h-full overflow-y-auto w-72 bg-white shadow-xl flex flex-col pt-20 px-4"
             onClick={e => e.stopPropagation()}
             aria-label="Mobile navigation"
           >
@@ -212,7 +212,7 @@ export default function PortalHeader({
                 <p className="text-xs text-gray-400 uppercase tracking-wider" style={{ fontSize: "0.6rem" }}>{townName} · Public finance</p>
               </div>
             </div>
-            {NAV_ITEMS.filter(i => !hiddenPaths.includes(i.path)).map((item) => (
+            {[...PRIMARY(hiddenPaths),...MORE(hiddenPaths)].map((item) => (
               <Link
                 key={item.label}
                 href={`/${townSlug}${item.path}`}
