@@ -67,8 +67,9 @@ export default async function AdminHome() {
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Welcome back{user.name ? `, ${user.name.split(" ")[0]}` : ""}</h1>
+      <div className="ob-admin-intro">
+        <p className="ob-eyebrow">Financial operations / Command center</p>
+        <h1 className="text-4xl font-bold tracking-tight">Welcome back{user.name ? `, ${user.name.split(" ")[0]}` : ""}</h1>
         <p className="text-gray-500 mt-1 text-sm">{town.name} · what’s happening across OpenBook.</p>
       </div>
 

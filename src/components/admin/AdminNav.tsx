@@ -36,14 +36,13 @@ export default function AdminNav({ previewHref, hiddenHrefs = [], flagged = [] }
   const ENTRIES = ALL_ENTRIES.filter(e => isGroup(e) || !hiddenHrefs.includes(e.href));
   const tag = (href: string) => (flagged.includes(href) ? " (admins only)" : "");
   const pathname = usePathname();
-  const [open, setOpen] = useState<string | null>(null);
   const [mobile, setMobile] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
-  useEffect(() => { setOpen(null); setMobile(false); }, [pathname]);
+  useEffect(() => { setMobile(false); }, [pathname]);
   useEffect(() => {
-    const onDown = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(null); };
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(null); };
+    const onDown = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setMobile(false); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setMobile(false); };
     document.addEventListener("mousedown", onDown); document.addEventListener("keydown", onKey);
     return () => { document.removeEventListener("mousedown", onDown); document.removeEventListener("keydown", onKey); };
   }, []);
@@ -52,20 +51,16 @@ export default function AdminNav({ previewHref, hiddenHrefs = [], flagged = [] }
   const linkCls = (on: boolean) => `px-3 py-1.5 rounded-md text-sm whitespace-nowrap transition-colors ${on ? "bg-gray-900 text-white" : "text-gray-600 hover:text-gray-900 hover:bg-gray-100"}`;
 
   return (
-    <div ref={ref} className="flex items-center gap-1">
-      <nav className="hidden lg:flex items-center gap-1" aria-label="Admin navigation">
+    <div ref={ref} className="ob-admin-nav flex items-center gap-1">
+      <nav className="ob-admin-sidebar hidden lg:flex flex-col" aria-label="Admin navigation">
+        <p className="ob-nav-heading">Planning & operations</p>
         {ENTRIES.map(e => isGroup(e) ? (
-          <div key={e.label} className="relative">
-            <button type="button" aria-haspopup="menu" aria-expanded={open === e.label} onClick={() => setOpen(open === e.label ? null : e.label)}
-              className={linkCls(e.items.some(i => active(i.href)))}>{e.label} <span aria-hidden="true" className="text-[10px]">▾</span></button>
-            {open === e.label && (
-              <div role="menu" className="absolute left-0 mt-1 min-w-48 rounded-lg border border-gray-200 bg-white shadow-lg py-1 z-50">
-                {e.items.map(i => <Link key={i.href} href={i.href} role="menuitem" className={`block px-4 py-2 text-sm ${active(i.href) ? "bg-gray-100 font-medium text-gray-900" : "text-gray-700 hover:bg-gray-50"}`}>{i.label}</Link>)}
-              </div>
-            )}
+          <div key={e.label} className="ob-nav-group">
+            <p className="ob-nav-heading">{e.label}</p>
+            {e.items.map(i => <Link key={i.href} href={i.href} className={linkCls(active(i.href))} aria-current={active(i.href) ? "page" : undefined}>{i.label}</Link>)}
           </div>
         ) : <Link key={e.href} href={e.href} className={linkCls(active(e.href))} aria-current={active(e.href) ? "page" : undefined}>{e.label}{tag(e.href)}</Link>)}
-        {previewHref && <a href={previewHref} target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 text-sm font-medium text-blue-600 hover:text-blue-800 whitespace-nowrap">Preview site ↗</a>}
+        {previewHref && <a href={previewHref} target="_blank" rel="noopener noreferrer" className="ob-preview-link">View public site ↗</a>}
       </nav>
 
       <button type="button" className="lg:hidden px-3 py-1.5 rounded-md text-sm border border-gray-300 text-gray-700" aria-expanded={mobile} aria-controls="admin-mobile-nav" onClick={() => setMobile(m => !m)}>{mobile ? "Close" : "Menu"}</button>

@@ -24,19 +24,21 @@ export default async function AdminLayout({
   const flagged = Object.entries(modes).filter(([, m]) => m === "admin").flatMap(([k]) => MODULE_ADMIN_HREFS[k] ?? []);
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <header className="relative border-b border-gray-200 bg-white">
-        <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+    <div className="ob-workspace min-h-screen flex flex-col">
+      <header className="ob-work-header relative border-b border-gray-200 bg-white">
+        <div className="max-w-[1600px] mx-auto px-5 py-4 flex items-center justify-between gap-4">
           <Link href="/admin" className="text-lg font-semibold tracking-tight shrink-0">
-            OpenBook <span className="text-gray-500 font-normal">Admin</span>
+            OpenBook <span className="text-gray-500 font-normal">Workspace</span>
           </Link>
           <div className="flex items-center gap-3 min-w-0">
-            <AdminNav previewHref={town ? `/${town.slug}` : null} hiddenHrefs={hiddenHrefs} flagged={flagged} />
             <AdminLogoutButton />
           </div>
         </div>
       </header>
-      <main id="main-content" className="flex-1 max-w-6xl mx-auto w-full px-4 py-8">{children}</main>
+      <div className="ob-work-body">
+        <aside className="ob-work-aside"><AdminNav previewHref={town ? `/${town.slug}` : null} hiddenHrefs={hiddenHrefs} flagged={flagged} /></aside>
+        <main id="main-content" className="ob-work-main w-full px-4 sm:px-8 py-8">{children}</main>
+      </div>
     </div>
   );
 }

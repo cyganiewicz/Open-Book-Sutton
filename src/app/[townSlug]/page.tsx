@@ -99,6 +99,8 @@ export default async function TownHomePage({
   return (
     <HomepageClient
       capitalLive={capitalLive}
+      departmentsLive={await moduleAllowed("departments", town.id)}
+      checkbookLive={await moduleAllowed("checkbook", town.id)}
       town={{
         name: town.name,
         slug: town.slug,

@@ -13,7 +13,7 @@ interface PortalHeaderProps {
   hiddenPaths?: string[];
 }
 
-const PRIMARY_LABELS = ["Overview", "Expenses", "Revenues", "Capital", "Checkbook"];
+const PRIMARY_LABELS = ["Overview", "Expenses", "Revenues", "Capital", "Checkbook", "Reserves"];
 const NAV_ITEMS = [
   { label: "Overview", path: "" },
   { label: "Expenses", path: "/expenses" },
@@ -63,12 +63,12 @@ export default function PortalHeader({
     return pathname.startsWith(fullPath);
   };
 
-  const isOverview = pathname === `/${townSlug}`;
+  const isOverview = false; // consistent light navigation across public pages
 
   return (
     <>
       <header
-        className={`sticky top-0 z-50 transition-all duration-300 ${
+        className={`ob-public-header sticky top-0 z-50 transition-all duration-300 ${
           scrolled || !isOverview
             ? "bg-white/95 backdrop-blur-md border-b border-gray-200 shadow-sm"
             : "border-b border-white/10"
@@ -77,7 +77,7 @@ export default function PortalHeader({
         role="banner"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="flex items-center justify-between h-16">
+          <div className="flex items-center justify-between h-20">
             {/* Brand */}
             <Link
               href={`/${townSlug}`}
@@ -101,15 +101,15 @@ export default function PortalHeader({
               <div className="leading-tight">
                 <p className={`font-bold text-sm tracking-tight transition-colors ${
                   scrolled || !isOverview ? "text-gray-900" : "text-white"
-                }`}>{townName}</p>
+                }`}>OpenBook</p>
                 <p className={`text-xs font-medium tracking-wider uppercase transition-colors ${
                   scrolled || !isOverview ? "text-gray-400" : "text-white/60"
-                }`} style={{ fontSize: "0.6rem", letterSpacing: "0.12em" }}>OpenBook</p>
+                }`} style={{ fontSize: "0.6rem", letterSpacing: "0.12em" }}>{townName} · Public finance</p>
               </div>
             </Link>
 
             {/* Desktop nav */}
-            <nav className="hidden md:flex items-center gap-0.5" aria-label="Main navigation">
+            <nav className="hidden lg:flex items-center gap-0.5" aria-label="Main navigation">
               {PRIMARY(hiddenPaths).map((item) => (
                 <Link
                   key={item.label}
@@ -166,7 +166,7 @@ export default function PortalHeader({
             {/* Mobile hamburger */}
             <button
               onClick={() => setMobileOpen(o => !o)}
-              className={`md:hidden p-2 rounded-md transition-colors ${
+              className={`lg:hidden p-2 rounded-md transition-colors ${
                 scrolled || !isOverview
                   ? "text-gray-600 hover:bg-gray-100"
                   : "text-white hover:bg-white/10"
@@ -187,7 +187,7 @@ export default function PortalHeader({
 
       {/* Mobile nav drawer */}
       {mobileOpen && (
-        <div className="fixed inset-0 z-40 md:hidden" onClick={() => setMobileOpen(false)}>
+        <div className="fixed inset-0 z-40 lg:hidden" onClick={() => setMobileOpen(false)}>
           <div className="absolute inset-0 bg-black/20" />
           <nav
             className="absolute top-0 right-0 h-full w-64 bg-white shadow-xl flex flex-col pt-20 px-4"
@@ -207,7 +207,7 @@ export default function PortalHeader({
               {logoUrl && <img src={logoUrl} alt="" className="h-8 w-8 object-contain rounded-full" />}
               <div>
                 <p className="font-bold text-sm text-gray-900">{townName}</p>
-                <p className="text-xs text-gray-400 uppercase tracking-wider" style={{ fontSize: "0.6rem" }}>OpenBook</p>
+                <p className="text-xs text-gray-400 uppercase tracking-wider" style={{ fontSize: "0.6rem" }}>{townName} · Public finance</p>
               </div>
             </div>
             {NAV_ITEMS.filter(i => !hiddenPaths.includes(i.path)).map((item) => (

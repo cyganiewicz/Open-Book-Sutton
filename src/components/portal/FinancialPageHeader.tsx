@@ -30,16 +30,16 @@ export default function FinancialPageHeader({
     : `FY${fiscalYear} adopted budget`;
 
   return (
-    <div className="pt-2 pb-6 border-b border-gray-200/70 mb-8">
+    <div className="pt-6 pb-6 border-b border-gray-200/70 mb-8">
       {/* Breadcrumb */}
-      <p className="text-xs text-gray-400 font-medium tracking-wide uppercase mb-4">
+      <p className="ob-eyebrow">
         {breadcrumb}
       </p>
 
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
         <div className="space-y-2">
           <h1
-            className="text-4xl font-bold tracking-tight text-gray-900"
+            className="text-4xl sm:text-5xl font-bold tracking-tight text-gray-900"
             style={{ fontFamily: "var(--font-display)" }}
           >
             {title}
