@@ -21,7 +21,7 @@ const NAV_ITEMS = [
   { label: "Operating budget", path: "/expenses" },
   { label: "Revenue & taxes", path: "/revenues" },
   { label: "Capital investments", path: "/capital" },
-  { label: "Financial health", path: "/reserves" },
+  { label: "Financial health", path: "/financial-health" },
   { label: "Open checkbook", path: "/checkbook" },
   { label: "Departments", path: "/departments" },
   { label: "Documents", path: "/documents" },

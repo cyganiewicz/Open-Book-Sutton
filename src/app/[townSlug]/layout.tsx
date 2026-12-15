@@ -93,7 +93,7 @@ export default async function TownLayout({
                 ...(hiddenPaths.includes("/departments") ? [] : [{ label: "Departments", href: `/${town.slug}/departments` }]),
                 { label: "Budget Book", href: `/${town.slug}/budget-book` },
                 { label: "Documents", href: `/${town.slug}/documents` },
-                { label: "Financial health", href: `/${town.slug}/reserves` },
+                { label: "Financial health", href: `/${town.slug}/financial-health` },
                 ...(hiddenPaths.includes("/checkbook") ? [] : [{ label: "Checkbook", href: `/${town.slug}/checkbook` }]),
                 ...TRANSPARENCY.filter(m=>m.key==="outlook"&&!hiddenPaths.includes(`/finance/${m.key}`)).map(m=>({label:m.label,href:`/${town.slug}/finance/${m.key}`})),
                 { label: "FAQ", href: `/${town.slug}/faq` },
