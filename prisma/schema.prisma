@@ -22,6 +22,7 @@ model Town {
   moduleSettings    String @default("")
   transparencyDraft String @default("")
   transparencyPublished String @default("")
+  financeWorkspace String @default("{}")
   inviteCode      String   @default("")
   allowedDomains  String   @default("")
   accountCodeRules String   @default("")

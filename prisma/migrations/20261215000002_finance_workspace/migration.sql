@@ -1,0 +1,1 @@
+ALTER TABLE "Town" ADD COLUMN "financeWorkspace" TEXT NOT NULL DEFAULT '{}';

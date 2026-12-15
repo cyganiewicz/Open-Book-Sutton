@@ -21,8 +21,17 @@ const ALL_ENTRIES: Entry[] = [
     { href: "/admin/upload", label: "Upload" }, { href: "/admin/data", label: "Data" },
     { href: "/admin/account-codes", label: "Account codes" }, { href: "/admin/tooltips", label: "Tooltips" },
   ] },
+  { label: "Financial planning", items: [
+    { href: "/admin/finance/debt", label: "Debt management" },
+    { href: "/admin/finance/revenue", label: "Revenue development" },
+    { href: "/admin/finance/reserves", label: "Reserves & funds" },
+    { href: "/admin/finance/forecasts", label: "Financial forecasting" },
+    { href: "/admin/finance/policies", label: "Financial policies" },
+    { href: "/admin/finance/calendar", label: "Budget calendar" },
+    { href: "/admin/finance/taxes", label: "Tax rate history" },
+  ] },
   { label: "Public reporting", items: [
-    { href: "/admin/transparency", label: "Financial transparency" }, { href: "/admin/links", label: "Links" }, { href: "/admin/documents", label: "Financial documents" }, { href: "/admin/faqs", label: "FAQs" },
+    { href: "/admin/finance/publish", label: "Publication center" }, { href: "/admin/links", label: "Links" }, { href: "/admin/documents", label: "Financial documents" }, { href: "/admin/faqs", label: "FAQs" },
   ] },
   { label: "People", items: [
     { href: "/admin/users", label: "Users & invitations" }, { href: "/admin/email", label: "Email" }, { href: "/admin/requests", label: "Old capital requests" },
