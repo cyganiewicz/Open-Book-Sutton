@@ -526,6 +526,7 @@ export default function ExpenseHeader({
                     indexAxis: "y",
                     responsive: true,
                     maintainAspectRatio: false,
+                animation: false,
                     onClick: (_e: unknown, els: { datasetIndex: number }[]) => {
                       if (els.length > 0 && !drillFn && trendView === "function") {
                         setDrillFn(trendGroups[els[0].datasetIndex]?.label ?? null);
@@ -587,6 +588,7 @@ export default function ExpenseHeader({
                   options={{
                     responsive: true,
                     maintainAspectRatio: false,
+                animation: false,
                     interaction: { mode: "index", intersect: false },
                     spanGaps: false,
                     plugins: {

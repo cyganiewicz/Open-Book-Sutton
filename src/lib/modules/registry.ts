@@ -1,3 +1,4 @@
+import { TRANSPARENCY } from "../transparency";
 // Feature switches ("modules"). Pure logic only, so it can be tested without Next.js or a database.
 //
 // Each town sets every module to one of three modes:
@@ -29,6 +30,7 @@ export const MODULES: ModuleDef[] = [
   { key: "budget", label: "Budget development", description: "Department operating-budget requests by account line, review and recommended amounts.", defaultMode: "off" },
   { key: "departments", label: "Department pages", description: "A page for each department with its mission, goals, performance measures, and budget and staffing summary. Nothing is public until an administrator publishes it.", defaultMode: "off" },
   { key: "personnel", label: "Personnel budgeting", description: "Position-level staffing requests (FTE, pay rate and cost) inside each department's budget request. Needs Budget development. Pay by position is shown on public department pages.", defaultMode: "off" },
+  ...TRANSPARENCY.map(m => ({key:m.key,label:m.label,description:m.description,defaultMode:"off" as const})),
   // New modules go here with defaultMode: "off".
 ];
 

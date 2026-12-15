@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import PortalHeader from "@/components/portal/PortalHeader";
 import Link from "next/link";
+import { TRANSPARENCY } from "@/lib/transparency";
 import { moduleAllowed } from "@/lib/modules/server";
 
 export default async function TownLayout({
@@ -23,6 +24,7 @@ export default async function TownLayout({
   if (!(await moduleAllowed("checkbook", town.id))) hiddenPaths.push("/checkbook");
   if (!(await moduleAllowed("departments", town.id))) hiddenPaths.push("/departments");
 
+  for (const m of TRANSPARENCY) if (!(await moduleAllowed(m.key,town.id))) hiddenPaths.push(`/finance/${m.key}`);
   const isOverviewPage = false; // layout doesn't know the page; header handles it
 
   return (
@@ -93,6 +95,7 @@ export default async function TownLayout({
                 { label: "Documents", href: `/${town.slug}/documents` },
                 { label: "Reserves", href: `/${town.slug}/reserves` },
                 ...(hiddenPaths.includes("/checkbook") ? [] : [{ label: "Checkbook", href: `/${town.slug}/checkbook` }]),
+                ...TRANSPARENCY.filter(m=>!hiddenPaths.includes(`/finance/${m.key}`)).map(m=>({label:m.label,href:`/${town.slug}/finance/${m.key}`})),
                 { label: "FAQ", href: `/${town.slug}/faq` },
                 ...(town.contactEmail ? [{ label: "Contact", href: `mailto:${town.contactEmail}` }] : []),
               ].map(item => (

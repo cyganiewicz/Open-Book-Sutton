@@ -83,6 +83,7 @@ export default function CapitalCharts({ byDept, bySources, yearlyData, color, la
     indexAxis: "y" as const,
     responsive: true,
     maintainAspectRatio: false,
+                animation: false,
     plugins: {
       legend: {
         position: "bottom" as const,

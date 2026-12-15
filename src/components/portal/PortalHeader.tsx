@@ -14,7 +14,9 @@ interface PortalHeaderProps {
 }
 
 const PRIMARY_LABELS = ["Overview", "Expenses", "Revenues", "Capital", "Checkbook", "Reserves"];
+import { TRANSPARENCY } from "@/lib/transparency";
 const NAV_ITEMS = [
+  ...TRANSPARENCY.map(m=>({label:m.label,path:`/finance/${m.key}`})),
   { label: "Overview", path: "" },
   { label: "Expenses", path: "/expenses" },
   { label: "Revenues", path: "/revenues" },

@@ -1,3 +1,4 @@
+import { TRANSPARENCY } from "@/lib/transparency";
 export const dynamic = "force-dynamic";
 
 import { notFound } from "next/navigation";
@@ -96,8 +97,10 @@ export default async function TownHomePage({
 
   const capitalLive = await moduleAllowed("capital", town.id);
 
+  const financeLinks = (await Promise.all(TRANSPARENCY.map(async m=>await moduleAllowed(m.key,town.id)?{label:m.label,description:m.description,path:`/finance/${m.key}`}:null))).filter((m): m is NonNullable<typeof m>=>m!==null);
   return (
     <HomepageClient
+      financeLinks={financeLinks}
       capitalLive={capitalLive}
       departmentsLive={await moduleAllowed("departments", town.id)}
       checkbookLive={await moduleAllowed("checkbook", town.id)}

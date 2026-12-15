@@ -21,7 +21,7 @@ const ALL_ENTRIES: Entry[] = [
     { href: "/admin/account-codes", label: "Account codes" }, { href: "/admin/tooltips", label: "Tooltips" },
   ] },
   { label: "Content", items: [
-    { href: "/admin/links", label: "Links" }, { href: "/admin/documents", label: "PDFs" }, { href: "/admin/faqs", label: "FAQs" },
+    { href: "/admin/transparency", label: "Financial transparency" }, { href: "/admin/links", label: "Links" }, { href: "/admin/documents", label: "PDFs" }, { href: "/admin/faqs", label: "FAQs" },
   ] },
   { label: "People", items: [
     { href: "/admin/users", label: "Users & invitations" }, { href: "/admin/email", label: "Email" }, { href: "/admin/requests", label: "Old capital requests" },

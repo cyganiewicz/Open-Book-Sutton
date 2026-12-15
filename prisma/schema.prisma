@@ -20,6 +20,8 @@ model Town {
   checkbookSettings String @default("")
   capitalSettings   String @default("")
   moduleSettings    String @default("")
+  transparencyDraft String @default("")
+  transparencyPublished String @default("")
   inviteCode      String   @default("")
   allowedDomains  String   @default("")
   accountCodeRules String   @default("")

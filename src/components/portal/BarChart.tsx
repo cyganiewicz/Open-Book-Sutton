@@ -13,7 +13,7 @@ import {
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, Legend);
 
 const COLORS = [
-  "#4f46e5", "#059669", "#d97706", "#dc2626", "#7c3aed",
+  "#087f6b", "#275d95", "#b77937", "#9a4160", "#6b55a2",
   "#0891b2", "#be185d", "#2563eb", "#65a30d", "#ea580c",
 ];
 
@@ -36,7 +36,7 @@ export default function BarChart({
       label: s.label,
       data: s.data,
       backgroundColor: COLORS[i % COLORS.length],
-      borderRadius: 3,
+      borderRadius: 5,
       maxBarThickness: 48,
     })),
   };
@@ -62,7 +62,8 @@ export default function BarChart({
           data={chartData}
           options={{
             responsive: true,
-            maintainAspectRatio: true,
+            maintainAspectRatio: false,
+            animation: false,
             scales: {
               x: {
                 stacked,
@@ -72,14 +73,15 @@ export default function BarChart({
                 },
               },
               y: {
+                beginAtZero: true,
                 stacked,
                 grid: { color: "oklch(0.92 0.005 80)" },
                 ticks: {
                   font: { size: 11, family: "Atkinson Hyperlegible" },
                   callback: (value) => {
                     const n = Number(value);
-                    if (n >= 1_000_000) return `$${(n / 1_000_000).toFixed(1)}M`;
-                    if (n >= 1_000) return `$${(n / 1_000).toFixed(0)}K`;
+                    if (Math.abs(n) >= 1_000_000) return `$${(n / 1_000_000).toFixed(1)}M`;
+                    if (Math.abs(n) >= 1_000) return `$${(n / 1_000).toFixed(0)}K`;
                     return `$${n}`;
                   },
                 },
@@ -110,6 +112,7 @@ export default function BarChart({
           }}
         />
       </div>
+      <details className="ob-data-details"><summary>View exact chart values</summary><div className="overflow-x-auto"><table><thead><tr><th scope="col">Category</th>{series.map(s=><th key={s.label} scope="col">{s.label}</th>)}</tr></thead><tbody>{categories.map((c,i)=><tr key={i}><th scope="row">{c}</th>{series.map(s=><td key={s.label}>{s.data[i]==null?"Not published":s.data[i].toLocaleString("en-US",{style:"currency",currency:"USD"})}</td>)}</tr>)}</tbody></table></div></details>
     </div>
   );
 }

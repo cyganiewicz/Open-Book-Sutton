@@ -410,6 +410,7 @@ export default function RevenueHeader({
                 indexAxis: "y",
                 responsive: true,
                 maintainAspectRatio: false,
+                animation: false,
                 onClick: (_event: unknown, elements: { datasetIndex: number }[]) => {
                   if (elements.length > 0 && drillCat === null) {
                     const label = trendGroups[elements[0].datasetIndex]?.label;

@@ -34,7 +34,7 @@ function Breakdown({ items, total }: { items: [string, number][]; total: number 
   return <div className="ob-breakdown">{items.slice(0, 5).map(([name, value]) => <div key={name} className="ob-breakdown-row"><div><span>{name}</span><strong title={formatCurrency(value)}>{abbreviateCurrency(value)}</strong></div><div className="ob-track"><span style={{width: `${total > 0 ? Math.max(0, Math.min(100, value / total * 100)) : 0}%`}} /></div></div>)}</div>;
 }
 
-export default function HomepageClient({ town, data, siteText, budgetSectionBody, capitalLive = true, departmentsLive = false, checkbookLive = false }: { town: TownData; data: BudgetData; siteText: SiteText; budgetSectionBody: string; capitalLive?: boolean; departmentsLive?: boolean; checkbookLive?: boolean }) {
+export default function HomepageClient({ town, data, siteText, budgetSectionBody, capitalLive = true, departmentsLive = false, checkbookLive = false, financeLinks = [] }: { town: TownData; data: BudgetData; siteText: SiteText; budgetSectionBody: string; capitalLive?: boolean; departmentsLive?: boolean; checkbookLive?: boolean; financeLinks?: {label:string;description:string;path:string}[] }) {
   const base = `/${town.slug}`;
   const tiles = [
     {label: "Operating budget", value: data.totalExpenses, year: data.expYear, href: "/expenses"},
@@ -49,6 +49,7 @@ export default function HomepageClient({ town, data, siteText, budgetSectionBody
     ["04", "Reserves", "Review reserve and stabilization fund information.", "/reserves"],
     ...(checkbookLive ? [["05", "Open checkbook", "Explore published municipal payments.", "/checkbook"]] : []),
     ...(departmentsLive ? [["06", "Departments", "Explore departmental information and budgets.", "/departments"]] : []),
+    ...financeLinks.map((m,i)=>[String(i+7).padStart(2,"0"),m.label,m.description,m.path]),
   ];
   return <div className="ob-home">
     <section className="ob-hero">

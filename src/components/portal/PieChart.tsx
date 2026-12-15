@@ -1,6 +1,6 @@
 "use client";
 
-import { Pie } from "react-chartjs-2";
+import { Doughnut } from "react-chartjs-2";
 import {
   Chart as ChartJS,
   ArcElement,
@@ -12,7 +12,7 @@ import type { ChartData } from "@/types";
 ChartJS.register(ArcElement, Tooltip, Legend);
 
 const COLORS = [
-  "#4f46e5", "#059669", "#d97706", "#dc2626", "#7c3aed",
+  "#087f6b", "#275d95", "#b77937", "#9a4160", "#6b55a2",
   "#0891b2", "#be185d", "#2563eb", "#65a30d", "#ea580c",
   "#6366f1", "#14b8a6", "#f59e0b", "#ef4444", "#8b5cf6",
 ];
@@ -35,7 +35,7 @@ export default function PieChart({
     datasets: [
       {
         data: data.values,
-        backgroundColor: colors.slice(0, data.labels.length),
+        backgroundColor: data.labels.map((_,i)=>colors[i%colors.length]),
         borderWidth: 2,
         borderColor: "#fff",
         hoverOffset: 4,
@@ -47,7 +47,7 @@ export default function PieChart({
   const summary = data.labels
     .map(
       (label, i) =>
-        `${label}: $${data.values[i].toLocaleString()} (${((data.values[i] / total) * 100).toFixed(0)}%)`
+        `${label}: $${data.values[i].toLocaleString()} (${(total ? (data.values[i] / total) * 100 : 0).toFixed(0)}%)`
     )
     .join(", ");
 
@@ -60,12 +60,14 @@ export default function PieChart({
       {title && (
         <h3 className="text-sm font-display font-medium text-gray-700 mb-4">{title}</h3>
       )}
-      <div className="max-w-[280px] mx-auto">
-        <Pie
+      {data.values.some(v=>v<0)||total<=0?<p className="text-sm">A proportion chart is not appropriate for these amounts. See exact values below.</p>:<div className="max-w-[280px] mx-auto">
+        <Doughnut
           data={chartData}
           options={{
             responsive: true,
             maintainAspectRatio: true,
+            cutout: "65%",
+            animation: false,
             plugins: {
               legend: {
                 position: "bottom",
@@ -89,7 +91,7 @@ export default function PieChart({
                       (a: number, b: number) => a + b,
                       0
                     );
-                    const pct = ((val / total) * 100).toFixed(1);
+                    const pct = (total ? (val / total) * 100 : 0).toFixed(1);
                     return ` ${ctx.label}: $${val.toLocaleString()} (${pct}%)`;
                   },
                 },
@@ -97,7 +99,8 @@ export default function PieChart({
             },
           }}
         />
-      </div>
+      </div>}
+      <details className="ob-data-details"><summary>View exact chart values</summary><div className="overflow-x-auto"><table><thead><tr><th scope="col">Category</th><th scope="col">Amount</th></tr></thead><tbody>{data.labels.map((label,i)=><tr key={i}><th scope="row">{label}</th><td>{data.values[i].toLocaleString("en-US",{style:"currency",currency:"USD"})}</td></tr>)}</tbody></table></div></details>
     </div>
   );
 }

@@ -81,6 +81,7 @@ export default function ReservesClient({
   const trendOpts = {
     responsive: true,
     maintainAspectRatio: false,
+                animation: false,
     plugins: {
       legend: {
         position: "bottom" as const,
