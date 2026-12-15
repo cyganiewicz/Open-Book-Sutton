@@ -12,21 +12,22 @@ const isGroup = (e: Entry): e is Group => "items" in e;
 // One short row instead of fifteen links: things you use daily are top-level, the rest are grouped.
 const ALL_ENTRIES: Entry[] = [
   { href: "/admin", label: "Overview" },
-  { href: "/admin/capital", label: "Capital" },
-  { href: "/admin/checkbook", label: "Checkbook" },
-  { href: "/admin/budget", label: "Budget" },
+  { href: "/admin/budget", label: "Budget development" },
+  { href: "/admin/budget/personnel", label: "Personnel planning" },
+  { href: "/admin/capital", label: "Capital planning" },
+  { href: "/admin/checkbook", label: "Checkbook review" },
   { href: "/admin/departments", label: "Departments" },
   { label: "Budget data", items: [
     { href: "/admin/upload", label: "Upload" }, { href: "/admin/data", label: "Data" },
     { href: "/admin/account-codes", label: "Account codes" }, { href: "/admin/tooltips", label: "Tooltips" },
   ] },
-  { label: "Content", items: [
-    { href: "/admin/transparency", label: "Financial transparency" }, { href: "/admin/links", label: "Links" }, { href: "/admin/documents", label: "PDFs" }, { href: "/admin/faqs", label: "FAQs" },
+  { label: "Public reporting", items: [
+    { href: "/admin/transparency", label: "Financial transparency" }, { href: "/admin/links", label: "Links" }, { href: "/admin/documents", label: "Financial documents" }, { href: "/admin/faqs", label: "FAQs" },
   ] },
   { label: "People", items: [
     { href: "/admin/users", label: "Users & invitations" }, { href: "/admin/email", label: "Email" }, { href: "/admin/requests", label: "Old capital requests" },
   ] },
-  { label: "Site", items: [
+  { label: "Configuration", items: [
     { href: "/admin/setup", label: "Settings" }, { href: "/admin/modules", label: "Features" }, { href: "/admin/transfer", label: "Transfer" },
   ] },
 ];
@@ -47,7 +48,7 @@ export default function AdminNav({ previewHref, hiddenHrefs = [], flagged = [] }
     return () => { document.removeEventListener("mousedown", onDown); document.removeEventListener("keydown", onKey); };
   }, []);
 
-  const active = (href: string) => (href === "/admin" ? pathname === "/admin" : pathname === href || pathname.startsWith(href + "/"));
+  const active = (href: string) => pathname === href || (href !== "/admin" && pathname.startsWith(href + "/") && !(href === "/admin/budget" && pathname.startsWith("/admin/budget/personnel")));
   const linkCls = (on: boolean) => `px-3 py-1.5 rounded-md text-sm whitespace-nowrap transition-colors ${on ? "bg-gray-900 text-white" : "text-gray-600 hover:text-gray-900 hover:bg-gray-100"}`;
 
   return (

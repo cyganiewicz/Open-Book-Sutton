@@ -4,7 +4,7 @@ import { announceCycle, createCycle, overview, seedCycle, updateCycle } from "@/
 
 export const dynamic = "force-dynamic";
 
-export const GET = () => budgetGuarded(async actor => NextResponse.json(await overview(actor)));
+export const GET = (req: Request) => budgetGuarded(async actor => NextResponse.json(await overview(actor, new URL(req.url).searchParams.get("cycleId") || undefined)));
 
 // Administrators: start a cycle, change its deadline/status, or add departments found in the baseline budget
 export const POST = (req: Request) => budgetGuarded(async actor => {

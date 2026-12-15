@@ -4,6 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
+import { totals } from "@/lib/budget/core";
 import { emailConfig } from "@/lib/email";
 import { parseModuleSettings } from "@/lib/modules/registry";
 import { parseCapitalSettings, planYears, submissionsOpenNow } from "@/lib/capital/constants";
@@ -46,8 +47,14 @@ export default async function AdminHome() {
   const open = submissionsOpenNow(settings);
   const awaiting = (cap.submitted ?? 0) + (cap.under_review ?? 0);
   const email = emailConfig();
+  const cycle = modes.budget !== "off" ? await prisma.budgetCycle.findFirst({where:{townId:town.id},orderBy:{fiscalYear:"desc"},include:{submissions:{include:{lines:{select:{baselineAmount:true,requestedAmount:true,recommendedAmount:true}}}}}}) : null;
+  const budget = cycle ? totals(cycle.submissions.flatMap(s=>s.lines)) : null;
+  const submitted = cycle?.submissions.filter(s=>s.status === "submitted").length ?? 0;
+  const recommended = cycle?.submissions.filter(s=>s.status === "recommended").length ?? 0;
+  const cash = (n:number)=>n.toLocaleString("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0});
 
   const todo: { href: string; text: string; tone: "amber" | "blue" }[] = [];
+  if (submitted) todo.push({href:"/admin/budget",text:`${submitted} operating budget requests awaiting review.`,tone:"blue"});
   if (!email.configured) todo.push({ href: "/admin/email", text: "Email isn't set up yet, so invitations and notices can't be sent.", tone: "amber" });
   if (failedEmails > 0) todo.push({ href: "/admin/email", text: `${failedEmails} email${failedEmails === 1 ? "" : "s"} failed to send in the last 7 days.`, tone: "amber" });
   if (capOn && capChange > 0) todo.push({ href: "/admin/capital", text: `${capChange} change request${capChange === 1 ? "" : "s"} from departments on funded projects.`, tone: "blue" });
@@ -67,12 +74,19 @@ export default async function AdminHome() {
 
   return (
     <div className="space-y-8">
-      <div className="ob-admin-intro">
+      <div className="ob-work-hero">
         <p className="ob-eyebrow">Financial operations / Command center</p>
         <h1 className="text-4xl font-bold tracking-tight">Welcome back{user.name ? `, ${user.name.split(" ")[0]}` : ""}</h1>
         <p className="text-gray-500 mt-1 text-sm">{town.name} · what’s happening across OpenBook.</p>
       </div>
 
+      <div className="ob-work-kpis">
+        {modes.budget !== "off" && <Link href="/admin/budget" className="ob-work-kpi"><span>Operating budget {cycle ? `· FY${cycle.fiscalYear}` : ""}</span><strong>{budget ? cash(budget.requested) : "Not started"}</strong><small>{cycle ? `${recommended} of ${cycle.submissions.length} requests recommended` : "Create a budget cycle"}</small></Link>}
+        {capOn && <Link href="/admin/capital" className="ob-work-kpi"><span>Capital planning</span><strong>{awaiting}</strong><small>Requests awaiting review</small></Link>}
+        {ckOn && <Link href="/admin/checkbook" className="ob-work-kpi"><span>Checkbook</span><strong>{ckHeld.toLocaleString()}</strong><small>Payments held for review</small></Link>}
+        <Link href="/admin/transparency" className="ob-work-kpi"><span>Public reporting</span><strong>Publish</strong><small>Manage financial disclosures</small></Link>
+      </div>
+      {budget && cycle && <section className="ob-work-panel"><div className="ob-work-section-heading"><div><h2>FY{cycle.fiscalYear} budget development</h2><p>Department requests only. Working recommendations include requests where no recommendation is entered.</p></div><Link href="/admin/budget" className="ob-work-link">Open budget →</Link></div><div className="ob-work-comparison">{[{label:"Adopted baseline",value:budget.baseline,color:"#a8b9b5"},{label:"Requested",value:budget.requested,color:"#3978a5"},{label:"Working recommendation",value:budget.recommended,color:"#087f6b"}].map(x=><div key={x.label}><div><span>{x.label}</span><strong>{cash(x.value)}</strong></div><div className="ob-work-track" aria-hidden="true"><span style={{width:`${Math.max(0,x.value)/Math.max(1,budget.baseline,budget.requested,budget.recommended)*100}%`,background:x.color}}/></div></div>)}</div></section>}
       <section aria-labelledby="todo-h">
         <h2 id="todo-h" className="text-sm font-semibold uppercase tracking-wide text-gray-400 mb-2">Needs your attention</h2>
         {todo.length === 0 ? (
@@ -85,6 +99,10 @@ export default async function AdminHome() {
       </section>
 
       <div className="grid md:grid-cols-2 gap-4">
+        {modes.budget !== "off" && <Card href="/admin/budget" title="Operating budget development" cta="Open budget" lines={[cycle ? `FY${cycle.fiscalYear} · ${cycle.status}` : "No budget cycle yet", `${submitted} submitted · ${recommended} recommended`]} />}
+        {modes.departments !== "off" && <Card href="/admin/departments" title="Department reporting" cta="Manage departments" lines={["Narratives, goals, staffing and performance measures", "Review public department profiles"]} />}
+        {modes.budget !== "off" && modes.personnel !== "off" && <Card href="/admin/budget/personnel" title="Personnel budgeting" cta="Manage positions" lines={["Position-level staffing and compensation planning"]} />}
+        <Card href="/admin/transparency" title="Public financial reporting" cta="Manage disclosures" lines={["Prepare drafts and publish approved financial information"]} />
         {capOn && <Card href="/admin/capital" title="Capital Improvement Program" cta="Open capital"
           lines={[`FY${years[0]}–FY${years[years.length - 1]} cycle · FY${settings.adoptedFY} adopted`, `${capTotal} projects: ${cap.approved ?? 0} funded, ${awaiting} awaiting review, ${cap.draft ?? 0} drafts`, open ? `Departments can edit${settings.submissionDeadline ? ` until ${new Date(settings.submissionDeadline.slice(0, 10) + "T12:00:00").toLocaleDateString("en-US", { dateStyle: "medium" })}` : ""}` : "Editing is closed to departments"]} />}
         {ckOn && <Card href="/admin/checkbook" title="Open Checkbook" cta="Open checkbook"

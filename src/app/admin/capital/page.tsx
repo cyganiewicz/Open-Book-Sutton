@@ -29,8 +29,8 @@ export default function AdminCapitalPage() {
   if (!ov) return <p className="text-gray-500 py-10 text-center">Loading…</p>;
 
   return (
-    <div className="space-y-6 max-w-6xl">
-      <div className="flex flex-wrap items-start justify-between gap-4">
+    <div className="space-y-6">
+      <div className="ob-work-hero flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Capital Improvement Program</h1>
           <p className="text-gray-500 mt-1 text-sm">FY{ov.planYears[1]}–FY{ov.planYears[ov.planYears.length - 1]} planning cycle, with FY{ov.settings.adoptedFY} adopted. Departments request, you review and fund, residents follow the work.</p>
@@ -38,6 +38,7 @@ export default function AdminCapitalPage() {
         <Link href="/admin/capital/new" className="px-4 py-2 rounded-lg bg-gray-900 text-white text-sm font-semibold hover:bg-gray-800">+ New project</Link>
       </div>
 
+      <div className="ob-work-kpis">{[{label:"Project inventory",value:rows.length,detail:"All project records"},{label:"Awaiting review",value:(ov.counts.submitted??0)+(ov.counts.under_review??0),detail:"Submitted or under review"},{label:"Funded projects",value:ov.counts.approved??0,detail:"Approved requests"},{label:"Change requests",value:ov.openChangeRequests,detail:"Awaiting resolution"}].map(x=><div className="ob-work-kpi" key={x.label}><span>{x.label}</span><strong>{x.value}</strong><small>{x.detail}</small></div>)}</div>
       {ov.seed.remaining > 0 && (
         <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 flex flex-wrap items-center gap-3">
           <span><strong>{ov.seed.remaining} projects from the FY2027 plan and requests haven’t been imported yet.</strong></span>
@@ -75,6 +76,7 @@ function AnalysisTab({ ov }: { ov: CapitalOverview }) {
         <p>The “plan” for each year uses the funded amount if approved, otherwise your recommended amount, otherwise the department’s request, and ignores withdrawn and not-funded requests. Enter the funding the Town expects to be able to commit each year under <strong>Setup → Capacity</strong> to see where requests exceed what’s affordable. This follows GFOA guidance to match a multi-year plan to realistic funding and debt capacity.</p>
       </HelpBox>
 
+      <section className="ob-work-panel"><div className="ob-work-section-heading"><div><h2>Multiyear capital plan vs funding capacity</h2><p>Plan uses the existing approved / recommended / requested priority. Capacity is shown only where entered.</p></div></div><div className="ob-work-comparison">{a.years.map(y=><div key={y.fiscalYear}><div><span>{fy(y.fiscalYear)}</span><strong>{money(y.planned)} plan</strong></div><div className="ob-work-track ob-capacity-track" aria-hidden="true"><span style={{width:`${Math.max(0,y.planned)/maxPlanned*100}%`,background:y.gap!==null&&y.gap<0?"#b45309":"#087f6b"}}/>{y.capacity!==null&&<i style={{left:`${Math.min(99.5,Math.max(0,y.capacity)/maxPlanned*100)}%`}}/>}</div><p className="text-xs text-gray-600">{y.capacity===null?"Capacity not set":`Capacity ${money(y.capacity)} · ${y.gap===null?"":y.gap<0?`${money(-y.gap)} over capacity`:`${money(y.gap)} remaining`}`}</p></div>)}</div></section>
       <div className="bg-white border border-gray-200 rounded-2xl overflow-x-auto">
         <table className="w-full text-sm">
           <thead><tr className="text-left text-xs uppercase tracking-wide text-gray-500 border-b border-gray-100">

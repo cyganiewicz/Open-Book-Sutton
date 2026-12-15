@@ -23,8 +23,9 @@ async function currentCycle(townId: string, cycleId?: string) {
 }
 
 /** Everything the budget screens need for the list view. Departments only see their own. */
-export async function overview(actor: Actor) {
-  const cycle = await currentCycle(actor.townId);
+export async function overview(actor: Actor, cycleId?: string) {
+  const cycle = await currentCycle(actor.townId, actor.kind === "admin" ? cycleId : undefined);
+  if (cycleId && actor.kind === "admin" && !cycle) throw new BudgetError("Budget cycle not found.", 404);
   const cycles = actor.kind === "admin" ? await prisma.budgetCycle.findMany({ where: { townId: actor.townId }, orderBy: { fiscalYear: "desc" }, select: { id: true, fiscalYear: true } }) : [];
   const years = actor.kind === "admin" ? await availableBaselineYears(actor.townId) : [];
   if (!cycle) return { cycle: null, cycles, baselineYears: years, rows: [], open: false };

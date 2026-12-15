@@ -66,6 +66,7 @@ export function canAccessMode(mode: ModuleMode, isAdmin: boolean): boolean {
 export const MODULE_ADMIN_HREFS: Record<string, string[]> = {
   capital: ["/admin/capital"],
   checkbook: ["/admin/checkbook"],
-  budget: ["/admin/budget"],
+  budget: ["/admin/budget", "/admin/budget/personnel"],
+  personnel: ["/admin/budget/personnel"],
   departments: ["/admin/departments"],
 };

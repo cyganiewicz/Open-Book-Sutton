@@ -36,9 +36,9 @@ export default function PersonnelAdminPage() {
 
   const box = "rounded-lg border border-gray-200 bg-white p-5 mb-6";
   return (
-    <div className="max-w-3xl">
+    <div className="max-w-5xl">
       <Link href="/admin/budget" className="text-sm text-teal-800 underline">← Budget requests</Link>
-      <h1 className="text-2xl font-bold mt-2 mb-1">Positions and pay</h1>
+      <div className="ob-work-hero my-4"><p className="ob-eyebrow">Operating budget / Personnel</p><h1 className="text-3xl font-bold mt-2 mb-1">Positions and pay</h1><p className="text-sm text-gray-600">{cycle ? `FY${cycle.fiscalYear} planning · FY${cycle.baselineYear} adopted staffing baseline` : "No active budget cycle"}</p></div>
       <p className="text-sm text-gray-600 mb-6">Load the adopted positions from a spreadsheet, then apply a pay increase to build next year&apos;s requested rates. Positions are listed by title only; no employee names are stored. Pay by position appears on public department pages when Personnel budgeting is On.</p>
       {!cycle && <p className="text-sm bg-amber-50 border border-amber-200 rounded p-3 mb-6">Create a budget cycle first (Budget requests). The positions file is loaded as the adopted year of that cycle.</p>}
       {msg && <p role="status" className="text-sm bg-emerald-50 border border-emerald-200 text-emerald-900 rounded p-3 mb-4">{msg}</p>}

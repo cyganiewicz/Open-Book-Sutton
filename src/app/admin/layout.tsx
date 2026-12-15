@@ -18,7 +18,7 @@ export default async function AdminLayout({
     return <>{children}</>;
   }
 
-  const town = await prisma.town.findFirst({ select: { slug: true, moduleSettings: true } });
+  const town = await prisma.town.findFirst({ select: { slug: true, name: true, moduleSettings: true } });
   const modes = parseModuleSettings(town?.moduleSettings);
   const hiddenHrefs = Object.entries(modes).filter(([, m]) => m === "off").flatMap(([k]) => MODULE_ADMIN_HREFS[k] ?? []);
   const flagged = Object.entries(modes).filter(([, m]) => m === "admin").flatMap(([k]) => MODULE_ADMIN_HREFS[k] ?? []);
@@ -29,9 +29,10 @@ export default async function AdminLayout({
         <div className="max-w-[1600px] mx-auto px-5 py-4 flex items-center justify-between gap-4">
           <Link href="/admin" className="text-lg font-semibold tracking-tight shrink-0">
             OpenBook <span className="text-gray-500 font-normal">Workspace</span>
+            <span className="ob-work-town">{town?.name ?? "Administration"}</span>
           </Link>
           <div className="flex items-center gap-3 min-w-0">
-            <AdminLogoutButton />
+            <span className="hidden sm:inline text-sm text-gray-600">{user.name || user.email}</span><AdminLogoutButton />
           </div>
         </div>
       </header>

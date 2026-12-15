@@ -30,7 +30,7 @@ export default function StaffLoginPage() {
         return;
       }
 
-      router.push("/staff/capital");
+      router.push("/staff");
     } catch {
       setError("Something went wrong");
     } finally {

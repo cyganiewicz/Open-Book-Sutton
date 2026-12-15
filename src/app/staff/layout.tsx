@@ -30,6 +30,7 @@ export default async function StaffLayout({
             OpenBook <span className="text-white/70 font-normal">Staff Portal</span>
           </Link>
           <nav className="flex flex-wrap items-center gap-4 text-sm" aria-label="Staff navigation">
+            <Link href="/staff" className="text-white/90 hover:text-white font-medium">Overview</Link>
             {capitalOn && <Link href="/staff/capital" className="text-white/90 hover:text-white font-medium">
               Capital Projects
             </Link>}

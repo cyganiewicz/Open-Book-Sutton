@@ -177,8 +177,8 @@ export default function BudgetEditor({ id, mode }: { id: string; mode: "admin" |
   ];
 
   return (
-    <div className="space-y-5">
-      <div>
+    <div className="space-y-5 ob-budget-editor">
+      <div className="ob-work-hero">
         <Link href={base} className="text-sm text-blue-600 hover:underline">← Budget requests</Link>
         <div className="flex flex-wrap items-center gap-3 mt-1">
           <h1 className="text-2xl font-semibold tracking-tight">{sub.departmentName}</h1>
@@ -229,7 +229,7 @@ export default function BudgetEditor({ id, mode }: { id: string; mode: "admin" |
         )}
       </div>
 
-      <div ref={tableRef} className="bg-white border border-gray-200 rounded-xl overflow-x-auto">
+      <div ref={tableRef} className="ob-work-ledger bg-white border border-gray-200 rounded-xl overflow-auto">
         <table className="w-full text-sm">
           <caption className="sr-only">Budget request by account line</caption>
           <thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
