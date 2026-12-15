@@ -1,3 +1,4 @@
+import { FinancialTrend } from "@/components/portal/PublicStory";
 import { CATEGORIES, GOAL_STATUSES, formatValue, trend, type Content } from "@/lib/departments/core";
 
 type Measure = Content["measures"][number];
@@ -30,13 +31,13 @@ export function MeasureChart({ m }: { m: Measure }) {
   );
 }
 
-export default function DepartmentView({ content: c, budget }: { content: Content; budget: { fiscalYear: string; budget: number | null; actual: number | null }[] }) {
+export default function DepartmentView({ content: c, budget, publicMode = false }: { publicMode?: boolean; content: Content; budget: { fiscalYear: string; budget: number | null; actual: number | null }[] }) {
   const years = [...new Set(c.goals.map(g => g.fiscalYear))].sort().reverse();
-  const section = "mb-10";
+  const section = publicMode ? "ob-department-section mb-10" : "mb-10";
   const h2 = "text-xl font-bold mb-3";
   return (
     <div>
-      <header className="mb-8">
+      <header className={publicMode ? "ob-financial-hero mb-8" : "mb-8"}>{publicMode && <p className="ob-eyebrow">Public service profile</p>}
         <h1 className="text-3xl font-bold mb-2">{c.name}</h1>
         {c.mission && <p className="text-lg text-gray-700 max-w-3xl">{c.mission}</p>}
         {(c.headName || c.contactEmail || c.contactPhone || c.location) && (
@@ -51,6 +52,7 @@ export default function DepartmentView({ content: c, budget }: { content: Conten
 
       {c.services && <section className={section} aria-labelledby="svc"><h2 id="svc" className={h2}>Services</h2><p className="whitespace-pre-line max-w-3xl">{c.services}</p></section>}
 
+      {publicMode && budget.length > 0 && <FinancialTrend rows={budget.map(b=>({year:b.fiscalYear,budget:b.budget,actual:b.actual}))} title="Department funding over time" />}
       {budget.length > 0 && (
         <section className={section} aria-labelledby="bud"><h2 id="bud" className={h2}>Budget summary</h2>
           <div className="overflow-x-auto"><table className="text-sm min-w-[24rem]"><caption className="sr-only">Operating budget by fiscal year</caption>

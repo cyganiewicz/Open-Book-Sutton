@@ -1,4 +1,5 @@
 export const dynamic = "force-dynamic";
+import { FinancialTrend, StoryNote } from "@/components/portal/PublicStory";
 
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
@@ -206,20 +207,14 @@ export default async function RevenuesPage({
     levelNames = DEFAULT_REVENUE_LEVELS.map(l => l.name);
   }
 
-  const exportData = current.map(r => {
-    const row: Record<string, string> = {
-      Category: r.category1 || "",
-      Subcategory: r.category2 || "",
-      Description: r.lineItem || "",
-    };
-    for (const y of tableYears) {
-      const amt = allRows.find(ar =>
-        ar.lineItem === r.lineItem && ar.category1 === r.category1 &&
-        ar.category2 === r.category2 && ar.fiscalYear === y
-      )?.amount || 0;
-      row[`FY${y}`] = formatCurrency(amt);
-    }
-    return row;
+  const exportData = allRowsClassified.map(r => ({
+    "Fiscal Year": r.fiscalYear, "Amount Type": r.amountType, "Fund": r.fundName || r.fundCode || "",
+    "Department": r.department || "", "Category": r.category1 || "", "Subcategory": r.category2 || "",
+    "Line Item": r.lineItem || "", "Account": r.objectCode || "", "Amount": String(r.amount),
+  }));
+  const trendRows = tableYears.map(year => {
+    const sum = (type: string) => { const rows = allRowsClassified.filter(r => r.fiscalYear === year && r.amountType === type); return rows.length ? rows.reduce((n,r)=>n+r.amount,0) : null; };
+    return {year,budget:sum("budget"),actual:sum("actual")};
   });
 
   const tooltipRows = await prisma.tooltip.findMany({ where: { townId: town.id } });
@@ -233,10 +228,10 @@ export default async function RevenuesPage({
   return (
     <div className="space-y-0">
       <FinancialPageHeader
-        title="Revenues"
+        title="Where the money comes from"
         fiscalYear={currentYear}
         itemCount={current.length}
-        description="See how Sutton funds municipal services through taxes, state aid, local receipts, and other sources."
+        description={`See how ${town.name} funds municipal services through taxes, aid, local receipts, and other sources.`}
         exportData={exportData}
         exportFilename={`${town.slug}-revenues-fy${currentYear}`}
       />
@@ -251,7 +246,10 @@ export default async function RevenuesPage({
         prevTotal={prevTotal}
       />
 
-      <RevenueTable
+      <FinancialTrend rows={trendRows} title="Published revenue history" />
+        <StoryNote title="Reading the numbers">Budget amounts describe planned resources; actual amounts describe reported results. Compare like periods and accounting scopes. The download includes published rows across fiscal years and amount types.</StoryNote>
+        <section className="ob-detail-heading"><p className="ob-eyebrow">Explore the underlying data</p><h2>Revenue detail</h2><p>Expand categories and choose fiscal-year columns to investigate individual accounts.</p></section>
+        <RevenueTable
         hierarchy={hierarchy}
         years={tableYears}
         currentYear={currentYear}

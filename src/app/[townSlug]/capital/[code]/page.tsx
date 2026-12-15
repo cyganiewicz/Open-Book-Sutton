@@ -38,13 +38,13 @@ export default async function CapitalProjectPage({ params }: { params: Promise<{
   const pill = (bg: string, fg: string, t: string) => <span className="inline-block px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wide" style={{ backgroundColor: bg, color: fg }}>{t}</span>;
 
   return (
-    <article className="space-y-10 pb-12">
+    <article className="ob-project space-y-10 pb-12">
       <nav aria-label="Breadcrumb" className="text-sm text-gray-500">
         <Link href={`/${town.slug}/capital`} className="hover:underline" style={{ color }}>← Capital Projects</Link>
         <span className="mx-2 text-gray-300">/</span><span className="font-mono">{p.code}</span>
       </nav>
 
-      <header className="grid lg:grid-cols-5 gap-8 items-start">
+      <header className="ob-project-hero grid lg:grid-cols-5 gap-8 items-start">
         <div className="lg:col-span-3 space-y-4">
           <div className="flex flex-wrap items-center gap-2">
             {funded ? pill("#d1fae5", "#065f46", "Funded") : pill("#e5e7eb", "#4b5563", "Requested")}

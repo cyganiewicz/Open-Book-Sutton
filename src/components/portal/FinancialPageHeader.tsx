@@ -26,11 +26,11 @@ export default function FinancialPageHeader({
   const subtitle = meta
     ? meta
     : itemCount !== undefined
-    ? `FY${fiscalYear} adopted budget · ${itemCount.toLocaleString()} ${itemLabel}`
-    : `FY${fiscalYear} adopted budget`;
+    ? `FY${fiscalYear} published budget · ${itemCount.toLocaleString()} ${itemLabel}`
+    : fiscalYear ? `FY${fiscalYear} · Published financial data` : "Financial data not yet published";
 
   return (
-    <div className="pt-6 pb-6 border-b border-gray-200/70 mb-8">
+    <div className="ob-financial-hero">
       {/* Breadcrumb */}
       <p className="ob-eyebrow">
         {breadcrumb}
@@ -44,7 +44,7 @@ export default function FinancialPageHeader({
           >
             {title}
           </h1>
-          <p className="text-sm text-gray-500 font-medium">{subtitle}</p>
+          <p className="ob-period">{subtitle}</p>
           <p className="text-base text-gray-600 max-w-xl leading-relaxed mt-1">
             {description}
           </p>

@@ -23,7 +23,7 @@ export default async function DepartmentPage({ params }: P) {
   return (
     <div className="py-10">
       <Link href={`/${town.slug}/departments`} className="text-sm underline text-gray-600">← All departments</Link>
-      <div className="mt-4"><DepartmentView content={page.content} budget={page.budget} /></div>
+      <div className="mt-4"><DepartmentView publicMode content={page.content} budget={page.budget} /></div>
       {page.publishedAt && <p className="text-xs text-gray-500 mt-8">Last updated {page.publishedAt.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}.</p>}
     </div>
   );

@@ -383,7 +383,7 @@ export default function RevenueHeader({
             className="text-lg font-bold text-gray-900"
             style={{ fontFamily: "var(--font-display)" }}
           >
-            How Sutton&rsquo;s Revenue Mix Has Evolved
+            How the Revenue Mix Has Evolved
           </h2>
           <p className="text-sm text-gray-500 mt-0.5">
             Compare revenue sources across recent fiscal years

@@ -1,3 +1,4 @@
+import { StoryNote } from "@/components/portal/PublicStory";
 export const dynamic = "force-dynamic";
 
 import { notFound } from "next/navigation";
@@ -141,9 +142,9 @@ export default async function CapitalPage({
   return (
     <div className="space-y-0">
       <FinancialPageHeader
-        title="Capital Projects"
+        title="Investing in our community"
         fiscalYear={latestYear}
-        description="Explore Sutton's long-term investments in roads, equipment, public safety, schools, facilities, and infrastructure."
+        description="Explore long-term investments in roads, equipment, public safety, schools, facilities, and infrastructure."
         exportData={hasData ? exportData : undefined}
         exportFilename={`${town.slug}-capital`}
         itemLabel="projects"
@@ -238,7 +239,7 @@ export default async function CapitalPage({
                   Capital Context
                 </p>
                 <p className="text-sm text-gray-700 leading-relaxed">
-                  Capital planning helps Sutton replace critical equipment, maintain infrastructure, and prepare
+                  Capital planning helps the community replace critical equipment, maintain infrastructure, and prepare
                   for long-term community needs without relying solely on emergency spending.
                 </p>
                 {topDept && totalLatest > 0 && (
@@ -289,6 +290,7 @@ export default async function CapitalPage({
           </div>
 
           {/* Charts */}
+          <StoryNote title="Understanding the capital plan">A funding authorization is not the same as a completed project. Future requests are planning estimates and may change. Review project details and funding sources to understand the commitments.</StoryNote>
           <CapitalCharts
             byDept={topDepts}
             bySources={topSources}

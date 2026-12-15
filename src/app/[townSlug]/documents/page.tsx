@@ -1,3 +1,4 @@
+import PublicFilter from "@/components/portal/PublicFilter";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 
@@ -62,15 +63,8 @@ export default async function DocumentsPage({
   );
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">
-          Documents & Resources
-        </h1>
-        <p className="text-gray-600 mt-1">
-          Supporting documents, reports, and links for {town.name}
-        </p>
-      </div>
+    <div className="ob-library space-y-8">
+      <header className="ob-financial-hero"><p className="ob-eyebrow">OpenBook / Resources</p><h1>Financial document library</h1><p>Explore source records, reports and official supporting materials.</p></header>
 
       <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
         <p className="text-sm text-blue-800 leading-relaxed">
@@ -81,10 +75,11 @@ export default async function DocumentsPage({
           directly; links open in a new tab. If you&apos;re looking for
           a document that isn&apos;t here, use the{" "}
           <a href={`/${townSlug}/faq`} className="underline font-medium">FAQ</a>{" "}
-          form to let us know.
+          page for contact information.
         </p>
       </div>
 
+      <PublicFilter label="Search documents">
       {!hasContent && (
         <div className="text-center py-16">
           <svg
@@ -121,7 +116,7 @@ export default async function DocumentsPage({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {catLinks.map((link) => (
                 <a
-                  key={link.id}
+                  data-ob-filter-item key={link.id}
                   href={link.url}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -161,7 +156,7 @@ export default async function DocumentsPage({
 
               {catPdfs.map((pdf) => (
                 <a
-                  key={pdf.id}
+                  data-ob-filter-item key={pdf.id}
                   href={pdf.filePath}
                   download={pdf.fileName}
                   className="block bg-white border border-gray-200 rounded-lg p-4 hover:border-gray-300 hover:shadow-sm transition-all group"
@@ -196,6 +191,7 @@ export default async function DocumentsPage({
           </section>
         );
       })}
+      </PublicFilter>
     </div>
   );
 }

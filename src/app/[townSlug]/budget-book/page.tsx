@@ -1,3 +1,4 @@
+import { BudgetComposition, StoryNote } from "@/components/portal/PublicStory";
 import React from "react";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
@@ -196,7 +197,7 @@ export default async function BudgetBookPage({
   }
 
   return (
-    <div className="bg-white min-h-screen">
+    <div className="ob-budget-book bg-white min-h-screen">
       <div className="no-print bg-gray-50 border-b border-gray-200 py-4 px-6">
         <div className="max-w-4xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
@@ -234,8 +235,10 @@ export default async function BudgetBookPage({
           </p>
         </div>
 
+        <nav aria-label="Budget book contents" className="ob-book-contents no-print"><p className="ob-eyebrow">In this budget book</p><a href="#executive">Executive summary</a><a href="#expense-summary">Expense summary</a><a href="#expense-detail">Expense detail</a><a href="#revenue-summary">Revenue summary</a><a href="#revenue-detail">Revenue detail</a>{currentCapital.length>0&&<a href="#capital-detail">Capital projects</a>}</nav>
+        <StoryNote title="About this budget book">This is a generated presentation of published financial data, not a substitute for the official adopted budget or audited statements. Fiscal years and reporting scope may differ by dataset.</StoryNote>
         {/* Executive Summary */}
-        <section className="mb-12">
+        <section id="executive" className="mb-12">
           <h2 className="text-2xl font-semibold mb-4 pb-2 border-b-2" style={{ borderColor: town.primaryColor }}>
             Executive Summary
           </h2>
@@ -255,8 +258,10 @@ export default async function BudgetBookPage({
           </div>
         </section>
 
+        <BudgetComposition title="Operating expenditures by function" items={Object.entries(expensesByFunction).map(([label,amount])=>({label,amount}))} />
+        <BudgetComposition title="Revenue by source" items={Object.entries(revenuesByCategory).map(([label,amount])=>({label,amount}))} />
         {/* Expenses by Function */}
-        <section className="mb-12 page-break">
+        <section id="expense-summary" className="mb-12 page-break">
           <h2 className="text-2xl font-semibold mb-4 pb-2 border-b-2" style={{ borderColor: town.primaryColor }}>
             Expenses Summary by Function
           </h2>
@@ -297,7 +302,7 @@ export default async function BudgetBookPage({
         </section>
 
         {/* Detailed Expenses */}
-        <section className="mb-12 page-break">
+        <section id="expense-detail" className="mb-12 page-break">
           <h2 className="text-2xl font-semibold mb-4 pb-2 border-b-2" style={{ borderColor: town.primaryColor }}>
             Detailed Expense Budget
           </h2>
@@ -305,7 +310,7 @@ export default async function BudgetBookPage({
         </section>
 
         {/* Revenue Summary */}
-        <section className="mb-12 page-break">
+        <section id="revenue-summary" className="mb-12 page-break">
           <h2 className="text-2xl font-semibold mb-4 pb-2 border-b-2" style={{ borderColor: town.primaryColor }}>
             Revenue Summary
           </h2>
@@ -346,7 +351,7 @@ export default async function BudgetBookPage({
         </section>
 
         {/* Detailed Revenues */}
-        <section className="mb-12">
+        <section id="revenue-detail" className="mb-12">
           <h2 className="text-2xl font-semibold mb-4 pb-2 border-b-2" style={{ borderColor: town.primaryColor }}>
             Detailed Revenue Budget
           </h2>
@@ -383,7 +388,7 @@ export default async function BudgetBookPage({
 
         {/* Capital Projects */}
         {currentCapital.length > 0 && (
-          <section className="mb-12 page-break">
+          <section id="capital-detail" className="mb-12 page-break">
             <h2 className="text-2xl font-semibold mb-4 pb-2 border-b-2" style={{ borderColor: town.primaryColor }}>
               Capital Projects — FY{currentYear}
             </h2>

@@ -26,7 +26,7 @@ export default async function TownLayout({
   const isOverviewPage = false; // layout doesn't know the page; header handles it
 
   return (
-    <div className="min-h-screen flex flex-col" style={{ backgroundColor: "var(--background, #f9f8f6)" }}>
+    <div className="ob-public min-h-screen flex flex-col" style={{ backgroundColor: "#f4f7f6" }}>
       <PortalHeader
         townName={town.name}
         townSlug={town.slug}
@@ -36,7 +36,7 @@ export default async function TownLayout({
       />
       <main
         id="main-content"
-        className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-0"
+        className="ob-public-main flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-0"
       >
         {children}
       </main>
@@ -50,15 +50,15 @@ export default async function TownLayout({
               <div>
                 <h2 className="text-xl font-bold text-gray-900 mb-2">Built for Residents.</h2>
                 <p className="text-gray-500 text-sm leading-relaxed max-w-md">
-                  OpenBook gives every {town.name} resident direct access to the information behind town financial decisions — clearly, completely, and at no cost.
+                  OpenBook gives every {town.name} resident direct access to the information behind town financial decisions — at no cost, using published municipal records.
                 </p>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 {[
-                  { icon: "🔄", label: "Updated regularly" },
-                  { icon: "📋", label: "Adopted municipal data" },
+                  { icon: "🔄", label: "Published financial records" },
+                  { icon: "📋", label: "Budget and actual data" },
                   { icon: "🔓", label: "No account required" },
-                  { icon: "♿", label: "Designed for everyone" },
+                  { icon: "♿", label: "Public access" },
                 ].map(item => (
                   <div key={item.label} className="flex items-center gap-2.5">
                     <span className="text-lg">{item.icon}</span>
@@ -90,6 +90,9 @@ export default async function TownLayout({
                 ...(hiddenPaths.includes("/capital") ? [] : [{ label: "Capital", href: `/${town.slug}/capital` }]),
                 ...(hiddenPaths.includes("/departments") ? [] : [{ label: "Departments", href: `/${town.slug}/departments` }]),
                 { label: "Budget Book", href: `/${town.slug}/budget-book` },
+                { label: "Documents", href: `/${town.slug}/documents` },
+                { label: "Reserves", href: `/${town.slug}/reserves` },
+                ...(hiddenPaths.includes("/checkbook") ? [] : [{ label: "Checkbook", href: `/${town.slug}/checkbook` }]),
                 { label: "FAQ", href: `/${town.slug}/faq` },
                 ...(town.contactEmail ? [{ label: "Contact", href: `mailto:${town.contactEmail}` }] : []),
               ].map(item => (

@@ -1,4 +1,5 @@
 export const dynamic = "force-dynamic";
+import { FinancialTrend, StoryNote } from "@/components/portal/PublicStory";
 
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
@@ -341,17 +342,14 @@ export default async function ExpensesPage({
   }
   const budgetOnlyYears = tableYears.filter(y => (allYearTotals[y] ?? 0) > 0);
 
-  const exportData = current.map(r => {
-    const row: Record<string, string> = {
-      "Function Area": r.functionArea || "",
-      Department: r.department || "",
-      Category: r.category1 || "",
-      Subcategory: r.category2 || "",
-      "Line Item": r.lineItem || "",
-      Account: r.objectCode || "",
-    };
-    for (const y of tableYears) row[`FY${y}`] = formatCurrency(r.amount);
-    return row;
+  const exportData = allRowsClassified.map(r => ({
+    "Fiscal Year": r.fiscalYear, "Amount Type": r.amountType, "Fund": r.fundName || r.fundCode || "",
+    "Department": r.department || "", "Category": r.category1 || "", "Subcategory": r.category2 || "",
+    "Line Item": r.lineItem || "", "Account": r.objectCode || "", "Amount": String(r.amount),
+  }));
+  const trendRows = tableYears.map(year => {
+    const sum = (type: string) => { const rows = allRowsClassified.filter(r => r.fiscalYear === year && r.amountType === type); return rows.length ? rows.reduce((n,r)=>n+r.amount,0) : null; };
+    return {year,budget:sum("budget"),actual:sum("actual")};
   });
 
   const levelNames = expLevels.map(l => l.name);
@@ -359,10 +357,10 @@ export default async function ExpensesPage({
   return (
     <div className="space-y-0">
       <FinancialPageHeader
-        title="Expenses"
+        title="Where the money goes"
         fiscalYear={currentYear}
         itemCount={current.length}
-        description="Explore how Sutton allocates resources across services, departments, and programs."
+        description={`Explore how ${town.name} allocates resources across services, departments, and programs.`}
         exportData={exportData}
         exportFilename={`${town.slug}-expenses-fy${currentYear}`}
       />
@@ -382,6 +380,9 @@ export default async function ExpensesPage({
           budgetOnlyYears={budgetOnlyYears}
         />
 
+        <FinancialTrend rows={trendRows} title="Published expenditure history" />
+        <StoryNote title="Reading the numbers">Budget amounts describe planned resources; actual amounts describe reported results. Compare like periods and accounting scopes. The download includes published rows across fiscal years and amount types.</StoryNote>
+        <section className="ob-detail-heading"><p className="ob-eyebrow">Explore the underlying data</p><h2>Expenditure detail</h2><p>Expand categories and choose fiscal-year columns to investigate individual accounts.</p></section>
         <DynamicExpenseTable
           hierarchy={hierarchy}
           levelNames={levelNames}

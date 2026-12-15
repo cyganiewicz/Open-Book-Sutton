@@ -1,3 +1,4 @@
+import PublicFilter from "@/components/portal/PublicFilter";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 
@@ -26,21 +27,15 @@ export default async function FaqPage({
   );
 
   return (
-    <div className="max-w-2xl mx-auto">
-      <div className="mb-6">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          Frequently Asked Questions
-        </h1>
-        <p className="text-gray-600 mt-1">
-          Answers to common questions about {town.name}&apos;s budget.
-        </p>
-      </div>
+    <div className="ob-faq max-w-4xl mx-auto">
+      <header className="ob-financial-hero"><p className="ob-eyebrow">OpenBook / Resources</p><h1>Understand municipal finance</h1><p>Answers to common questions about local government finances.</p></header>
 
+      <PublicFilter label="Search questions">
       {faqs.length > 0 ? (
         <div className="space-y-2">
           {faqs.map((faq) => (
             <details
-              key={faq.id}
+              data-ob-filter-item key={faq.id}
               className="group bg-white border border-gray-200 rounded-lg open:shadow-sm"
             >
               <summary className="cursor-pointer list-none px-4 py-3 flex items-center justify-between gap-3 text-sm font-medium text-gray-900">
@@ -97,6 +92,7 @@ export default async function FaqPage({
           </a>
         </div>
       )}
+      </PublicFilter>
     </div>
   );
 }

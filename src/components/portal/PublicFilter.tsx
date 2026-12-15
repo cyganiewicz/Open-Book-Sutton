@@ -1,0 +1,3 @@
+"use client";
+import {useState} from "react";
+export default function PublicFilter({children,label}:{children:React.ReactNode;label:string}){const [q,setQ]=useState("");const [count,setCount]=useState<number|null>(null);return <div><div className="ob-filter no-print"><label htmlFor="ob-filter">{label}</label><input id="ob-filter" type="search" value={q} placeholder="Type to filter…" onChange={e=>{const value=e.target.value;setQ(value);const items=document.querySelectorAll<HTMLElement>("[data-ob-filter-item]");let n=0;items.forEach(item=>{const match=(item.textContent||"").toLowerCase().includes(value.toLowerCase().trim());item.hidden=!match;if(match)n++;});setCount(n)}}/><p role="status">{q.trim()&&count!==null?`${count} matching items`:""}</p></div>{children}</div>}

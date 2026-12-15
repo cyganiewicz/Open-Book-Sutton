@@ -1,3 +1,4 @@
+import PublicFilter from "@/components/portal/PublicFilter";
 export const dynamic = "force-dynamic";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -16,17 +17,18 @@ export default async function DepartmentsIndex({ params }: { params: Promise<{ t
   const list = await publicList(town.id);
   return (
     <div className="py-10">
-      <h1 className="text-3xl font-bold mb-2">Departments</h1>
-      <p className="text-gray-600 mb-8 max-w-2xl">What each department does, what it set out to accomplish, how it is performing, and what it costs.</p>
+      <header className="ob-financial-hero"><p className="ob-eyebrow">OpenBook / Public services</p><h1>Services & departments</h1><p>Connect public resources to the services, goals and results they support.</p></header>
+      <PublicFilter label="Find a department">
       {!list.length && <p className="text-gray-500">Department pages are being prepared. Please check back soon.</p>}
       <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {list.map(d => (
-          <li key={d.slug}><Link href={`/${town.slug}/departments/${d.slug}`} className="block h-full rounded-lg border border-gray-200 bg-white p-5 hover:border-gray-400">
+          <li data-ob-filter-item key={d.slug}><Link href={`/${town.slug}/departments/${d.slug}`} className="ob-dept-card block h-full rounded-lg border border-gray-200 bg-white p-5 hover:border-gray-400">
             <span className="font-semibold text-lg block mb-1">{d.name}</span>
             {d.mission && <span className="text-sm text-gray-600 line-clamp-3">{d.mission}</span>}
-          </Link></li>
+          <span className="ob-dept-link">Explore department →</span></Link></li>
         ))}
       </ul>
+      </PublicFilter>
     </div>
   );
 }

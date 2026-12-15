@@ -1,3 +1,4 @@
+import { StoryNote } from "@/components/portal/PublicStory";
 export const dynamic = "force-dynamic";
 
 import { notFound } from "next/navigation";
@@ -24,9 +25,9 @@ export default async function ReservesPage({
     return (
       <div className="space-y-0">
         <FinancialPageHeader
-          title="Reserves & Stabilization"
+          title="Planning for financial resilience"
           fiscalYear=""
-          description="Track Sutton's reserve funds, stabilization balances, and free cash across fiscal years."
+          description="Track municipal reserve funds, stabilization balances, and free cash across fiscal years."
           breadcrumb="OpenBook / Financial Explorer"
         />
         <div className="text-center py-24 border-2 border-dashed border-gray-200 rounded-2xl">
@@ -108,9 +109,9 @@ export default async function ReservesPage({
   return (
     <div className="space-y-0">
       <FinancialPageHeader
-        title="Reserves & Stabilization"
+        title="Planning for financial resilience"
         fiscalYear={latestYear}
-        description="Track Sutton's reserve funds, stabilization balances, and free cash across fiscal years."
+        description="Track municipal reserve funds, stabilization balances, and free cash across fiscal years."
         exportData={exportData}
         exportFilename={`${town.slug}-reserves-fy${latestYear}`}
         meta={metaStr}
@@ -235,7 +236,8 @@ export default async function ReservesPage({
         </div>
 
         {/* ── Client component for charts + table ─────────────── */}
-        <ReservesClient
+        <StoryNote title="What reserves mean">Reserve balances are a snapshot of reported funds, not recurring revenue or necessarily money available for any purpose. Restrictions, policy targets and reporting dates matter.</StoryNote>
+          <ReservesClient
           funds={funds}
           allYears={allYears}
           latestYear={latestYear}

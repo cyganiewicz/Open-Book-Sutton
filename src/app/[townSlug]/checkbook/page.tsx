@@ -1,3 +1,4 @@
+import { StoryNote } from "@/components/portal/PublicStory";
 export const dynamic = "force-dynamic";
 
 import { notFound } from "next/navigation";
@@ -56,10 +57,11 @@ export default async function CheckbookPage({
       <FinancialPageHeader
         title="Open Checkbook"
         fiscalYear={overview.latestFiscalYear ?? ""}
-        description="See who the Town pays, how much, and when. Every vendor payment, organized by warrant cycle and searchable by vendor, department, or description."
+        description="See who the Town pays, how much, and when. Published vendor payments, organized by warrant cycle and searchable by vendor, department, or description."
         meta={meta}
       />
-      <CheckbookClient
+      <StoryNote title="Payments are not the operating budget">This view shows published payment records. A payment date may differ from the date a cost was incurred, and published payments may not include all expenditures.</StoryNote>
+          <CheckbookClient
         townSlug={town.slug}
         color={color}
         overview={overview}

@@ -17,7 +17,7 @@ export default function ExportButton({ data, filename }: ExportButtonProps) {
             const val = row[h];
             if (val == null) return "";
             const str = val.toString();
-            return str.includes(",") || str.includes('"')
+            return /[",\r\n]/.test(str)
               ? `"${str.replace(/"/g, '""')}"` : str;
           })
           .join(",")
@@ -36,6 +36,7 @@ export default function ExportButton({ data, filename }: ExportButtonProps) {
   return (
     <button
       onClick={handleExport}
+      disabled={data.length === 0}
       className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-display font-medium border border-gray-300 rounded-md text-gray-600 hover:bg-gray-50 hover:text-gray-900 transition-colors duration-100 active:scale-[0.98]"
       aria-label={`Export ${filename} as CSV`}
     >
@@ -53,7 +54,7 @@ export default function ExportButton({ data, filename }: ExportButtonProps) {
           d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
         />
       </svg>
-      Export
+      Download CSV
     </button>
   );
 }

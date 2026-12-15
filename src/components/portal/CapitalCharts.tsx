@@ -131,7 +131,7 @@ export default function CapitalCharts({ byDept, bySources, yearlyData, color, la
               className="text-base font-bold text-gray-900"
               style={{ fontFamily: "var(--font-display)" }}
             >
-              What Sutton Is Investing In
+              Where Capital Funding Goes
             </h2>
             <p className="text-xs text-gray-400 mt-0.5">FY{latestYear} · click toggle to switch view</p>
           </div>
