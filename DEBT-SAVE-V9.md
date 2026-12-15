@@ -1,0 +1,7 @@
+# V9 debt register save correction
+
+V8 applied imported schedules to client state only and required complete debt records for any workspace save. V9 permits incomplete debt issues to persist privately, while retaining full validation for public debt snapshots. Save controls appear above and below the issue editor, and show server-confirmed status or errors. Unsaved changes trigger a browser reload/close warning (not a guarantee for internal SPA navigation). Annual working totals exclude issues with invalid or incomplete financial fields. Issue-specific validation messages identify missing data or principal discrepancies. The API returns the accepted workspace and retains optimistic concurrency checks. No schema migration is required from V8.
+
+After deployment: open Debt Management, add or edit an issue, apply an imported schedule, click Save issue / register, check the success message, then refresh and verify the issue and its payments remain. Complete all required fields and reconcile before publishing. Previous unsaved entries may need to be reentered. Keep the existing database and back it up before deployment.
+
+Verification: 253 TypeScript/TSX files transpiled without syntax diagnostics; 9 finance and debt import tests passed, including two new draft save/deserialize and publication rejection regression tests. No live browser, full application build or production database test was performed. The exact failure in the deployed installation is unconfirmed.
